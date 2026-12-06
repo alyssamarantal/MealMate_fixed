@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | MealMate</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="js/script.js" defer></script>
+    <script src="js/Admin_messages.js" defer></script>
+</head>
+
+<body>
+    <header class="sticky top-0 z-30 bg-orange-100 shadow-sm">
+
+        <nav class="max-w-6xl mx-auto px-4 py-4 flex wrap flex items-center justify-between gap-4"
+            aria-label="Main navigation">
+
+            <a href="Admin_recipes.html" class="logo flex items-center gap-2 text-2xl text-amber-950 font-bold tracking-tight">
+                <img src="images/logo.png" alt="MealMate Logo" class="-mt-4 mr-80 w-30 h-10 object-contain">
+            </a>
+
+            <button id="menuBtn" type="button" class="md:hidden text-2xl text-amber-950 p-2"
+                aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div id="navMenu" class="hidden w-full flex-col items-center gap-3 md:flex md:w-auto md:flex-row">
+                <a class="nav-link" href="Admin_recipes.html">Recipes</a>
+                <a class="nav-link active" href="messages.html">Messages</a>
+            </div>
+
+            <div class="relative max-md:order-2 max-md:ml-auto" id="accountWrap">
+                <button id="accountBtn" type="button" aria-label="Account menu" aria-haspopup="true"
+                    aria-expanded="false" aria-controls="accountMenu" class="cursor-pointer">
+                    <span
+                        class="grid place-items-center w-11 h-11 rounded-full bg-gradient-to-b from-stone-600 to-stone-900 text-white text-lg hover:opacity-90 transition">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                </button>
+
+                <div id="accountMenu"
+                    class="hidden absolute right-0 top-full mt-3 w-64 bg-white shadow-lg py-4 px-6 text-right z-40">
+                    <a href="login.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Log In</a>
+                    <a href="registration.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Sign Up</a>
+                </div>
+            </div>
+        </nav>
+
+    </header>
+
+
+    <!-- ACCESS DENIED (shown when the user is not an admin) -->
+    <section id="deniedBox" class="hidden bg-orange-50 px-6 md:px-10 py-24">
+        <div class="max-w-xl mx-auto bg-white rounded-2xl border border-orange-100 shadow-sm p-8 text-center">
+            <i class="fa-solid fa-lock text-4xl text-amber-800 mb-4"></i>
+            <h1 class="text-2xl font-bold text-amber-950 mb-2">Admins only</h1>
+            <p class="text-gray-600 mb-6">You need an admin account to read messages.</p>
+            <a href="index.html" class="inline-block bg-amber-800 hover:bg-amber-900 text-white px-5 py-3 rounded-xl font-medium">
+                Back to Home
+            </a>
+        </div>
+    </section>
+
+
+    <main id="adminContent">
+
+        <section class="bg-orange-50 px-4 py-10 md:px-14 lg:px-24">
+            <div class="max-w-7xl mx-auto">
+                <p class="text-orange-700 font-medium mb-2">ADMIN</p>
+                <h1 class="text-4xl md:text-5xl font-bold text-amber-950 tracking-tight mb-3">Messages</h1>
+                <p class="text-gray-600 text-base">
+                    Suggestions, recipe requests and questions sent by users through the Contact Us form.
+                    <span id="unreadCount" class="font-semibold text-amber-900"></span>
+                </p>
+                <p id="setupMsg" class="hidden mt-4 rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm"></p>
+            </div>
+        </section>
+
+        <section class="bg-orange-50 px-4 py-10 md:px-14 lg:px-24">
+            <div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden">
+
+                <!-- toolbar -->
+                <div class="p-4 border-b border-orange-100 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    <div class="relative sm:col-span-6">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="search" id="msgSearch" placeholder="Search by name, email or message..."
+                            class="w-full pl-11 pr-4 py-2 border border-orange-200 rounded-lg outline-none focus:ring-2 focus:ring-orange-300">
+                    </div>
+                    <select id="msgFilter"
+                        class="sm:col-span-4 w-full border border-orange-200 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-orange-300">
+                        <option value="all">All messages</option>
+                        <option value="unread">Unread only</option>
+                        <option value="Suggestion">Suggestions</option>
+                        <option value="Recipe request">Recipe requests</option>
+                        <option value="Problem">Problems</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <button type="button" id="markAllBtn"
+                        class="sm:col-span-2 border-2 border-amber-900 text-amber-950 hover:bg-orange-100 px-3 py-2 rounded-lg font-medium text-sm">
+                        Mark all read
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-5">
+
+                    <!-- list -->
+                    <div class="lg:col-span-2 border-b lg:border-b-0 lg:border-r border-orange-100 max-h-[70vh] overflow-y-auto">
+                        <ul id="msgList" class="divide-y divide-orange-100"></ul>
+                        <p id="noMessages" class="hidden text-center text-gray-500 py-10 px-4">No messages to show.</p>
+                    </div>
+
+                    <!-- reading pane -->
+                    <div class="lg:col-span-3 p-6 min-h-[16rem]">
+                        <p id="emptyPane" class="text-gray-500 text-center py-16">Select a message to read it.</p>
+
+                        <article id="msgPane" class="hidden">
+                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                <span id="paneTopic" class="rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-xs font-semibold"></span>
+                                <span id="paneDate" class="text-sm text-gray-500"></span>
+                            </div>
+                            <h2 id="paneName" class="text-2xl font-bold text-amber-950"></h2>
+                            <p id="paneEmail" class="text-gray-600 mb-1"></p>
+                            <p id="paneAccount" class="hidden text-xs text-gray-500 mb-4">Sent by a registered user</p>
+
+                            <p id="paneMessage" class="mt-4 whitespace-pre-wrap break-words text-slate-800 leading-relaxed bg-orange-50 rounded-xl p-4"></p>
+
+                            <div class="mt-6 flex flex-wrap gap-3">
+                                <a id="replyBtn" href="#"
+                                    class="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2.5 rounded-xl font-medium">
+                                    <i class="fa-solid fa-reply mr-1"></i> Reply by email
+                                </a>
+                                <button type="button" id="toggleReadBtn"
+                                    class="border-2 border-amber-900 text-amber-950 hover:bg-orange-100 px-5 py-2.5 rounded-xl font-medium"></button>
+                                <button type="button" id="deleteMsgBtn"
+                                    class="text-red-700 hover:bg-red-50 px-5 py-2.5 rounded-xl font-medium">
+                                    <i class="fa-solid fa-trash mr-1"></i> Delete
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- small "Saved" message -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 rounded-xl bg-amber-950 text-white px-4 py-3 shadow-lg text-sm"></div>
+
+
+    <footer class="bg-orange-100 text-gray-900 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 md:px-10 py-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm text-amber-800">
+            <p>&copy; 2026 MealMate. All rights reserved.</p>
+            <p>Made with care for budget-friendly meals.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Account icon: click to open/close the menu; click elsewhere or press Esc to close
+        const accountBtn = document.getElementById('accountBtn');
+        const accountMenu = document.getElementById('accountMenu');
+        function setAccountMenu(open) {
+            accountMenu.classList.toggle('hidden', !open);
+            accountBtn.setAttribute('aria-expanded', open);
+        }
+        accountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setAccountMenu(accountMenu.classList.contains('hidden'));
+        });
+        document.addEventListener('click', () => setAccountMenu(false));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setAccountMenu(false); });
+    </script>
+
+</body>
+
+</html>

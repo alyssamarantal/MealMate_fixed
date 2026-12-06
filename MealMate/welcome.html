@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | MealMate</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body { font-family: "Poppins", sans-serif; }
+        .serif { font-family: "Playfair Display", serif; }
+    </style>
+</head>
+
+<body class="bg-orange-50 text-slate-800">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-orange-100 shadow-sm">
+
+         <nav class="max-w-6xl mx-auto px-4 py-4 flex wrap flex items-center justify-between gap-4"
+            aria-label="Main navigation">
+
+            <a href="index.html" class="logo flex items-center gap-2 text-2xl text-amber-950 font-bold tracking-tight">
+                <img src="images/logo.png" alt="MealMate Logo" class="-mt-4 mr-140 w-30 h-10 object-contain">
+            </a> 
+
+            <button id="menuBtn" type="button" class="md:hidden text-2xl text-amber-950 p-2"
+                aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div id="navMenu" class="hidden w-full flex-col items-center gap-3 md:flex md:w-auto md:flex-row">
+
+                <a class="nav-link active" href="index.html">Home</a>
+                <a class="nav-link" href="recipes.html">Recipes</a>
+                <a class="nav-link" href="pantry.html">Pantry</a>
+                <a class="nav-link" href="budget_planner.html">Planner</a>
+                <a class="nav-link" href="dashboard.html">Dashboard</a>
+                <a class="nav-link" href="about.html">About</a>
+
+            </div>
+
+            <div class="relative max-md:order-2 max-md:ml-auto" id="accountWrap">
+                <button id="accountBtn" type="button" aria-label="Account menu" aria-haspopup="true"
+                    aria-expanded="false" aria-controls="accountMenu" class="cursor-pointer">
+                    <span
+                        class="grid place-items-center w-11 h-11 rounded-full bg-gradient-to-b from-stone-600 to-stone-900 text-white text-lg hover:opacity-90 transition">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                </button>
+
+                <!-- Dropdown panel: appears under the header, right-aligned -->
+                <div id="accountMenu"
+                    class="hidden absolute right-0 top-full mt-3 w-64 bg-white shadow-lg py-4 px-6 text-right z-40">
+                    <a href="login.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Log In</a>
+                    <a href="registration.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Sign Up</a>
+                    <a href="#contact"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Contact Us</a>
+                </div>
+            </div>
+        </nav>
+
+    </header>
+
+    <!-- FIRST-TIME MEMBER BANNER (only shows when logged in; add #member to the URL to preview it) -->
+    <section id="memberBanner" class="hidden max-w-6xl mx-auto mt-6 px-5">
+        <div class="rounded-3xl bg-white border border-orange-100 p-6 md:p-8 shadow-sm">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="serif text-3xl font-bold text-amber-950">Welcome, <span id="memberName">friend</span>!</h2>
+                    <p class="mt-1 text-slate-600">Let’s get you started in 3 quick steps.</p>
+                </div>
+                <button id="dismissBanner" type="button" aria-label="Dismiss"
+                    class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <ul class="mt-5 grid gap-3 md:grid-cols-3">
+                <li>
+                    <a href="budget_planner.html" data-step="budget"
+                        class="step flex items-center gap-3 rounded-2xl bg-orange-50 p-4 hover:bg-orange-100">
+                        <span class="check grid place-items-center w-8 h-8 rounded-full border-2 border-orange-800 text-white"><i class="fa-solid fa-check text-sm"></i></span>
+                        <span class="font-semibold text-amber-950">Set your budget</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="pantry.html" data-step="pantry"
+                        class="step flex items-center gap-3 rounded-2xl bg-orange-50 p-4 hover:bg-orange-100">
+                        <span class="check grid place-items-center w-8 h-8 rounded-full border-2 border-orange-800 text-white"><i class="fa-solid fa-check text-sm"></i></span>
+                        <span class="font-semibold text-amber-950">Add your pantry items</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="recipes.html" data-step="recipe"
+                        class="step flex items-center gap-3 rounded-2xl bg-orange-50 p-4 hover:bg-orange-100">
+                        <span class="check grid place-items-center w-8 h-8 rounded-full border-2 border-orange-800 text-white"><i class="fa-solid fa-check text-sm"></i></span>
+                        <span class="font-semibold text-amber-950">Find a recipe</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- HERO -->
+    <section class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center px-5 py-12 md:py-20">
+        <div>
+            <p class="inline-block rounded-full bg-orange-100 px-4 py-1 text-sm font-semibold text-orange-800">
+                Free for everyone · Made for Filipino kitchens
+            </p>
+            <h1 class="serif mt-4 text-5xl font-bold text-amber-950 leading-tight">
+                Delicious Meals, Without Spending More.
+            </h1>
+            <p class="mt-4 text-lg text-slate-700">
+                Find affordable recipes, track what’s in your pantry, and plan your weekly food budget, all in one place.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <a href="registration.html" data-guest
+                    class="rounded-full bg-orange-800 px-7 py-3 text-lg font-semibold text-white hover:bg-orange-900">
+                    Create free account
+                </a>
+                <a href="recipes.html"
+                    class="rounded-full border-2 border-orange-800 px-7 py-3 text-lg font-semibold text-orange-800 hover:bg-orange-100">
+                    Explore recipes →
+                </a>
+            </div>
+            <p class="mt-3 text-sm text-slate-500" data-guest>No credit card. It takes less than a minute.</p>
+        </div>
+        <div>
+            <img src="images/food.png" alt="Plates of home-cooked Filipino meals" class="w-full h-full object-cover rounded-3xl">
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="bg-white py-14">
+        <div class="max-w-6xl mx-auto px-5">
+            <h2 class="serif text-center text-4xl font-bold text-amber-950">How MealMate works</h2>
+            <p class="mt-2 text-center text-slate-600">Three simple steps to eat well for less.</p>
+
+            <div class="mt-10 grid gap-6 md:grid-cols-3">
+                <div class="rounded-3xl bg-orange-50 p-6 text-center">
+                    <div class="mx-auto grid place-items-center w-14 h-14 rounded-full bg-orange-800 text-white text-xl font-bold">1</div>
+                    <h3 class="mt-4 text-xl font-bold text-amber-950">Pick a recipe</h3>
+                    <p class="mt-2 text-slate-600">Browse simple dishes with the estimated cost per serving.</p>
+                </div>
+                <div class="rounded-3xl bg-orange-50 p-6 text-center">
+                    <div class="mx-auto grid place-items-center w-14 h-14 rounded-full bg-orange-800 text-white text-xl font-bold">2</div>
+                    <h3 class="mt-4 text-xl font-bold text-amber-950">Check your pantry</h3>
+                    <p class="mt-2 text-slate-600">Keep track of what you already have so nothing goes to waste.</p>
+                </div>
+                <div class="rounded-3xl bg-orange-50 p-6 text-center">
+                    <div class="mx-auto grid place-items-center w-14 h-14 rounded-full bg-orange-800 text-white text-xl font-bold">3</div>
+                    <h3 class="mt-4 text-xl font-bold text-amber-950">Plan your budget</h3>
+                    <p class="mt-2 text-slate-600">Add your meals and see how much you have left to spend.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="max-w-6xl mx-auto px-5 py-14">
+        <h2 class="serif text-center text-4xl font-bold text-amber-950">Everything you need in your kitchen</h2>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+            <a href="recipes.html" class="group rounded-3xl bg-white border border-orange-100 p-6 hover:shadow-lg transition">
+                <i class="fa-solid fa-utensils text-3xl text-orange-800"></i>
+                <h3 class="mt-4 text-xl font-bold text-amber-950">Budget-friendly recipes</h3>
+                <p class="mt-2 text-slate-600">Easy meals with ingredients and steps, priced in ₱.</p>
+                <p class="mt-4 text-sm font-semibold text-orange-800 group-hover:underline">Open for everyone →</p>
+            </a>
+            <a href="pantry.html" class="group rounded-3xl bg-white border border-orange-100 p-6 hover:shadow-lg transition">
+                <i class="fa-solid fa-jar text-3xl text-orange-800"></i>
+                <h3 class="mt-4 text-xl font-bold text-amber-950">Pantry tracker</h3>
+                <p class="mt-2 text-slate-600">List your ingredients and expiration dates in one tidy table.</p>
+                <p class="mt-4 text-sm font-semibold text-orange-800 group-hover:underline">Try it →</p>
+            </a>
+            <a href="budget_planner.html" class="group rounded-3xl bg-white border border-orange-100 p-6 hover:shadow-lg transition">
+                <i class="fa-solid fa-peso-sign text-3xl text-orange-800"></i>
+                <h3 class="mt-4 text-xl font-bold text-amber-950">Budget planner</h3>
+                <p class="mt-2 text-slate-600">Set a budget, add meals, and watch the progress bar.</p>
+                <p class="mt-4 text-sm font-semibold text-orange-800 group-hover:underline">Log in to save your plan →</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- TRY IT NOW: mini calculator -->
+    <section class="bg-orange-100 py-14">
+        <div class="max-w-3xl mx-auto px-5 text-center">
+            <h2 class="serif text-4xl font-bold text-amber-950">How far can your budget go?</h2>
+            <p class="mt-2 text-slate-700">Type your weekly food budget to get a quick idea.</p>
+
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <label for="demoBudget" class="font-semibold text-amber-950">₱</label>
+                <input id="demoBudget" type="number" min="0" value="500" inputmode="numeric"
+                    class="w-40 rounded-2xl border border-orange-800 bg-white p-3 text-center text-lg outline-none focus:border-orange-700">
+            </div>
+
+            <p id="demoResult" class="mt-5 text-xl font-semibold text-amber-950" aria-live="polite"></p>
+            <p class="mt-1 text-xs text-slate-500">Sample estimate based on ₱25–₱40 per serving.</p>
+        </div>
+    </section>
+
+    <!-- WHY SIGN UP -->
+    <section class="max-w-6xl mx-auto px-5 py-14" data-guest>
+        <h2 class="serif text-center text-4xl font-bold text-amber-950">Why create an account?</h2>
+        <ul class="mt-8 grid gap-4 md:grid-cols-2 max-w-3xl mx-auto">
+            <li class="flex items-start gap-3 rounded-2xl bg-white border border-orange-100 p-4">
+                <i class="fa-solid fa-circle-check mt-1 text-orange-800"></i>
+                <span>Save your budget plan to your account, not just your browser.</span>
+            </li>
+            <li class="flex items-start gap-3 rounded-2xl bg-white border border-orange-100 p-4">
+                <i class="fa-solid fa-circle-check mt-1 text-orange-800"></i>
+                <span>Open your plan on any phone or computer.</span>
+            </li>
+            <li class="flex items-start gap-3 rounded-2xl bg-white border border-orange-100 p-4">
+                <i class="fa-solid fa-circle-check mt-1 text-orange-800"></i>
+                <span>Keep your pantry list ready every time you shop.</span>
+            </li>
+            <li class="flex items-start gap-3 rounded-2xl bg-white border border-orange-100 p-4">
+                <i class="fa-solid fa-circle-check mt-1 text-orange-800"></i>
+                <span>It’s free, and you’re logged in right after signing up.</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- FINAL CALL TO ACTION -->
+    <section class="max-w-6xl mx-auto px-5 pb-16" data-guest>
+        <div class="rounded-3xl bg-orange-800 px-6 py-12 text-center text-white">
+            <h2 class="serif text-4xl font-bold">Ready to eat well for less?</h2>
+            <p class="mt-2 text-orange-100">Join MealMate today. It’s free.</p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <a href="registration.html"
+                    class="rounded-full bg-white px-7 py-3 text-lg font-semibold text-orange-800 hover:bg-orange-100">Sign up free</a>
+                <a href="login.html"
+                    class="rounded-full border-2 border-white px-7 py-3 text-lg font-semibold text-white hover:bg-orange-900">I already have an account</a>
+            </div>
+        </div>
+    </section>
+
+<footer class="bg-orange-100 text-gray-900 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 md:px-10 py-10">
+
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+                <div class="space-y-4">
+                    <a href="index.html" class="logo text-3xl text-amber-950 font-bold">
+                        MealMate</a>
+
+                    <p class="text-sm text-gray-600">
+                        Great food, small budget.
+                        Discover affordable and delicious meals
+                        for every day.
+                    </p>
+
+                    <div class="pt-3">
+                        <p class="font-medium mb-3">Follow Us</p>
+
+                        <div class="flex gap-5 text-gray-600">
+                            <a href="#" aria-label="Instagram" class="hover:text-orange-700 transition">
+                                <i class="fa-brands fa-instagram text-2xl"></i>
+                            </a>
+
+                            <a href="#" aria-label="Facebook" class="hover:text-orange-700 transition">
+                                <i class="fa-brands fa-facebook-f text-2xl"></i>
+                            </a>
+
+                            <a href="#" aria-label="YouTube" class="hover:text-orange-700 transition">
+                                <i class="fa-brands fa-youtube text-2xl"></i>
+                            </a>
+
+                            <a href="#" aria-label="Pinterest" class="hover:text-orange-700 transition">
+                                <i class="fa-brands fa-pinterest-p text-2xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-5">EXPLORE</h3>
+
+                    <ul class="space-y-4 text-gray-700">
+                        <li>
+                            <a href="recipes.html" class="hover:text-orange-700 transition">
+                                All Recipes
+                            </a>
+                        </li>
+                        <li>
+                            <a href="recipes.html" class="hover:text-orange-700 transition">
+                                Quick & Easy
+                            </a>
+                        </li>
+                        <li>
+                            <a href="recipes.html" class="hover:text-orange-700 transition">
+                                Budget Meals
+                            </a>
+                        </li>
+                        <li>
+                            <a href="budget_planner.html" class="hover:text-orange-700 transition">
+                                Meal Budget Planner
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-5">MEALMATE</h3>
+
+                    <ul class="space-y-4 text-gray-700">
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                About Us
+                            </a>
+                        </li>
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                Our Mission
+                            </a>
+                        </li>
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                Contact Us
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-5">HELPFUL LINKS</h3>
+
+                    <ul class="space-y-4 text-gray-700">
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                How It Works
+                            </a>
+                        </li>
+                        <li>
+                            <a href="budget_planner.html" class="hover:text-orange-700 transition">
+                                Save on Meals
+                            </a>
+                        </li>
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                FAQs
+                            </a>
+                        </li>
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                Privacy Policy
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            
+            <div class="border-t border-amber-800 mt-10 pt-5
+                    flex flex-col sm:flex-row justify-between
+                    items-center gap-3 text-sm text-amber-800">
+                <p>&copy; 2026 MealMate. All rights reserved.</p>
+                <p>Made with care for budget-friendly meals.</p>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        // Account icon: click to open/close the menu; click elsewhere or press Esc to close
+        const accountBtn = document.getElementById('accountBtn');
+        const accountMenu = document.getElementById('accountMenu');
+        function setAccountMenu(open) {
+            accountMenu.classList.toggle('hidden', !open);
+            accountBtn.setAttribute('aria-expanded', open);
+        }
+        accountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setAccountMenu(accountMenu.classList.contains('hidden'));
+        });
+        document.addEventListener('click', () => setAccountMenu(false));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setAccountMenu(false); });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            // MINI CALCULATOR
+            const demoBudget = document.getElementById("demoBudget");
+            const demoResult = document.getElementById("demoResult");
+
+            function updateDemo() {
+                const budget = parseFloat(demoBudget.value) || 0;
+                if (budget <= 0) {
+                    demoResult.textContent = "Enter an amount to see how many servings it can cover.";
+                    return;
+                }
+                const low = Math.floor(budget / 40);
+                const high = Math.floor(budget / 25);
+                demoResult.textContent = "₱" + budget.toLocaleString("en-PH") +
+                    " can cover about " + low + " to " + high + " servings.";
+            }
+            demoBudget.addEventListener("input", updateDemo);
+            updateDemo();
+
+            // GUEST vs MEMBER
+            const banner = document.getElementById("memberBanner");
+            const guestOnly = document.querySelectorAll("[data-guest]");
+            const STEPS_KEY = "mealmateWelcomeSteps";
+            const DISMISS_KEY = "mealmateWelcomeDismissed";
+
+            function showMember(name) {
+                guestOnly.forEach(el => el.classList.add("hidden"));
+                document.getElementById("memberName").textContent = name || "friend";
+
+                let dismissed = false;
+                let done = {};
+                try {
+                    dismissed = localStorage.getItem(DISMISS_KEY) === "1";
+                    done = JSON.parse(localStorage.getItem(STEPS_KEY)) || {};
+                } catch (e) { /* storage can be blocked */ }
+
+                if (dismissed) return;
+                banner.classList.remove("hidden");
+
+                // Mark a step done when it is clicked
+                banner.querySelectorAll("[data-step]").forEach(link => {
+                    const key = link.dataset.step;
+                    const check = link.querySelector(".check");
+                    if (done[key]) check.classList.add("bg-orange-800");
+
+                    link.addEventListener("click", () => {
+                        done[key] = true;
+                        try { localStorage.setItem(STEPS_KEY, JSON.stringify(done)); } catch (e) { /* ignore */ }
+                    });
+                });
+
+                document.getElementById("dismissBanner").addEventListener("click", () => {
+                    banner.classList.add("hidden");
+                    try { localStorage.setItem(DISMISS_KEY, "1"); } catch (e) { /* ignore */ }
+                });
+            }
+
+            // Preview mode: open welcome.html#member to see the member banner without logging in
+            if (window.location.hash === "#member") {
+                showMember("Alyssa");
+                return;
+            }
+
+            fetch("php/user.php", { cache: "no-store" })
+                .then(res => res.json())
+                .then(data => { if (data.loggedIn) showMember(data.name.split(" ")[0]); })
+                .catch(() => { /* not reachable: show the guest version */ });
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Planner | MealMate</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body>
+    <header class="sticky top-0 z-30 bg-orange-100 shadow-sm">
+
+         <nav class="max-w-6xl mx-auto px-4 py-4 flex wrap flex items-center justify-between gap-4"
+            aria-label="Main navigation">
+
+            <a href="index.html" class="logo flex items-center gap-2 text-2xl text-amber-950 font-bold tracking-tight">
+                <img src="images/logo.png" alt="MealMate Logo" class="-mt-4 mr-140 w-30 h-10 object-contain">
+            </a> 
+
+            <button id="menuBtn" type="button" class="md:hidden text-2xl text-amber-950 p-2"
+                aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div id="navMenu" class="hidden w-full flex-col items-center gap-3 md:flex md:w-auto md:flex-row">
+
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="recipes.html">Recipes</a>
+                <a class="nav-link" href="pantry.html">Pantry</a>
+                <a class="nav-link active" href="budget_planner.html">Planner</a>
+                <a class="nav-link" href="dashboard.html">Dashboard</a>
+                <a class="nav-link" href="about.html">About</a>
+
+            </div>
+
+            <div class="relative max-md:order-2 max-md:ml-auto" id="accountWrap">
+                <button id="accountBtn" type="button" aria-label="Account menu" aria-haspopup="true"
+                    aria-expanded="false" aria-controls="accountMenu" class="cursor-pointer">
+                    <span
+                        class="grid place-items-center w-11 h-11 rounded-full bg-gradient-to-b from-stone-600 to-stone-900 text-white text-lg hover:opacity-90 transition">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                </button>
+
+                <!-- Dropdown panel: appears under the header, right-aligned -->
+                <div id="accountMenu"
+                    class="hidden absolute right-0 top-full mt-3 w-64 bg-white shadow-lg py-4 px-6 text-right z-40">
+                    <a href="login.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Log In</a>
+                    <a href="registration.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Sign Up</a>
+                    <a href="#contact"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Contact Us</a>
+                </div>
+            </div>
+        </nav>
+
+    </header>
+
+    <section class="bg-orange-50 px-4 py-10 md:px-14 lg:px-24">
+        <h1 class="text-5xl font-bold text-amber-950 tracking-tight mb-4">Plan Your Meals<br>and Save More</h1>
+        <p class="text-slate-800 text-4lg">Estimate your meal costs, set a budget.</p>
+        <p class="text-slate-800 text-4lg">and make the most of your money!</p>
+    </section>
+
+    <section class="bg-orange-50 grid md:grid-cols-2 gap-5 items-start px-4 py-10 md:px-14 lg:px-24">
+
+        <!-- LEFT: Meal Cost Calculator -->
+        <div class="bg-white border border-orange-100 p-8 rounded-2xl">
+            <h2 class="text-xl font-bold">Meal Cost Calculator</h2>
+            <p class="text-sm text-slate-800">Estimate the cost of your meal</p>
+
+            <label for="mealName" class="mt-4 mb-1 block font-medium">Recipe / Meal Name</label>
+            <input id="mealName" type="text" placeholder="e.g. Tortang talong"
+                class="w-full rounded-2xl border border-orange-100 p-3 outline-none focus:border-amber-700">
+
+            <label for="mealIngredients" class="mt-2 mb-1 block font-medium">Ingredients</label>
+            <input id="mealIngredients" type="text" placeholder="e.g. Egg, Egg plant"
+                class="w-full rounded-2xl border border-orange-100 p-3 outline-none focus:border-orange-700">
+
+            <label for="mealCost" class="mt-2 mb-1 block font-medium">Estimated Cost (₱)</label>
+            <input id="mealCost" type="number" min="0" step="0.01" placeholder="0"
+                class="w-full rounded-2xl border border-orange-100 p-3 outline-none focus:border-orange-700">
+
+            <p id="mealError" class="mt-2 text-sm text-red-600" hidden></p>
+
+            <button id="addMealBtn" type="button"
+                class="w-full bg-orange-700/60 text-white font-semibold py-2 mt-6 rounded-full hover:bg-orange-700/80 cursor-pointer">
+                Calculate &amp; Add Meal
+            </button>
+
+            <!-- Added meals -->
+            <div class="mt-6">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-amber-950">My Meals</h3>
+                    <p class="text-sm text-slate-700">Meals total: <span id="mealsTotal"
+                            class="font-semibold">₱0.00</span></p>
+                </div>
+                <p id="mealsEmpty" class="mt-2 text-sm text-slate-600">No meals added yet.</p>
+                <ul id="mealList" class="mt-2 space-y-2"></ul>
+            </div>
+        </div>
+
+        <!-- RIGHT: Budget Tracker -->
+        <div class="bg-white rounded-2xl border border-orange-100 p-8">
+            <h2 class="text-xl font-bold">My Budget Tracker</h2>
+            <p class="text-sm text-slate-800">Keep track of your daily or weekly food budget.</p>
+
+            <label for="totalBudget" class="mt-4 mb-1 block font-medium">Total Budget (₱)</label>
+            <input id="totalBudget" type="number" min="0" step="0.01" placeholder="0"
+                class="w-full rounded-2xl border border-orange-100 p-3 outline-none focus:border-orange-700">
+
+            <label for="spentAmount" class="mt-2 mb-1 block font-medium">Spent Amount (₱)</label>
+            <input id="spentAmount" type="number" min="0" step="0.01" placeholder="0"
+                class="w-full rounded-2xl border border-orange-100 p-3 outline-none focus:border-orange-700">
+
+            <p id="budgetError" class="mt-2 text-sm text-red-600" hidden></p>
+
+            <button id="updateBudgetBtn" type="button"
+                class="w-full bg-orange-700/60 text-white font-semibold py-2 mt-4 rounded-full hover:bg-orange-700/80 cursor-pointer">
+                Update Budget
+            </button>
+
+            <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="rounded-2xl bg-orange-700/10 p-4">
+                    <p class="text-sm text-gray-600">Total budget</p>
+                    <p id="totalOutput" class="mt-1 text-xl font-bold text-amber-950">₱0.00</p>
+                </div>
+
+                <div class="rounded-2xl bg-orange-700/10 p-4">
+                    <p class="text-sm text-gray-600">Amount spent</p>
+                    <p id="spentOutput" class="mt-1 text-xl font-bold text-amber-950">₱0.00</p>
+                </div>
+
+                <div class="rounded-2xl bg-orange-700/10 p-4">
+                    <p class="text-sm text-gray-600">Remaining</p>
+                    <p id="remainingOutput" class="mt-1 text-xl font-bold text-amber-950">₱0.00</p>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-6 h-3 overflow-hidden rounded-full bg-orange-100">
+                <div id="budgetProgress" class="h-full rounded-full bg-orange-700/10 transition-all duration-500"
+                    style="width: 0%">
+                </div>
+            </div>
+
+            <!-- Status Message -->
+            <p id="budgetMessage" class="mt-4 text-gray-600">
+                Set your budget to get started.
+            </p>
+        </div>
+    </section>
+
+    <section class="bg-orange-50 px-4 py-10 md:px-14 lg:px-24">
+        <div class="rounded-2xl bg-orange-700/10 p-8">
+            <h2 class="tips text-2xl font-bold tracking-tight mb-2">♡ Budget Tips</h2>
+            <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                <li>Buy in bulk when possible</li>
+                <li>Choose affordable and nutritious ingredients</li>
+                <li>Plan your meals ahead</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer class="bg-orange-100 text-gray-900 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 py-10 md:px-14 lg:px-24">
+
+            <!-- Footer Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+                <!-- Column 1: Logo and Description -->
+                <div class="space-y-4">
+                    <a href="index.html" class="logo text-3xl text-amber-950 font-bold">
+                        MealMate</a>
+
+                    <p class="text-sm text-gray-600">
+                        Great food, small budget.
+                        Discover affordable and delicious meals
+                        for every day.
+                    </p>
+
+                    <!-- Social Media -->
+                    <div class="pt-3">
+                        <p class="font-medium mb-3">Follow Us</p>
+
+                        <div class="flex gap-5 text-gray-600">
+                            <a href="#" aria-label="Instagram" class="hover:text-orange-700 transition">
+                                <i class="fa-brands fa-instagram text-2xl"></i>
+                            </a>
+
+                            <a href="#" aria-label="Facebook" class="hover:text-orange-700 transition">
+                                <i class="fa-brands fa-facebook-f text-2xl"></i>
+                            </a>
+
+                            <a href="#" aria-label="YouTube" class="hover:text-orange-700 transition">
+                                <i class="fa-brands fa-youtube text-2xl"></i>
+                            </a>
+
+                            <a href="#" aria-label="Pinterest" class="hover:text-orange-700 transition">
+                                <i class="fa-brands fa-pinterest-p text-2xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: Explore -->
+                <div>
+                    <h3 class="font-bold text-lg mb-5">EXPLORE</h3>
+
+                    <ul class="space-y-4 text-gray-700">
+                        <li>
+                            <a href="recipes.html" class="hover:text-orange-700 transition">
+                                All Recipes
+                            </a>
+                        </li>
+                        <li>
+                            <a href="recipes.html" class="hover:text-orange-700 transition">
+                                Quick & Easy
+                            </a>
+                        </li>
+                        <li>
+                            <a href="recipes.html" class="hover:text-orange-700 transition">
+                                Budget Meals
+                            </a>
+                        </li>
+                        <li>
+                            <a href="budget_planner.html" class="hover:text-orange-700 transition">
+                                Meal Budget Planner
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: MealMate -->
+                <div>
+                    <h3 class="font-bold text-lg mb-5">MEALMATE</h3>
+
+                    <ul class="space-y-4 text-gray-700">
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                About Us
+                            </a>
+                        </li>
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                Our Mission
+                            </a>
+                        </li>
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                Contact Us
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Helpful Links -->
+                <div>
+                    <h3 class="font-bold text-lg mb-5">HELPFUL LINKS</h3>
+
+                    <ul class="space-y-4 text-gray-700">
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                How It Works
+                            </a>
+                        </li>
+                        <li>
+                            <a href="budget_planner.html" class="hover:text-orange-700 transition">
+                                Save on Meals
+                            </a>
+                        </li>
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                FAQs
+                            </a>
+                        </li>
+                        <li>
+                            <a href="about.html" class="hover:text-orange-700 transition">
+                                Privacy Policy
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Bottom Footer -->
+            <div class="border-t border-amber-800 mt-10 pt-5
+                    flex flex-col sm:flex-row justify-between
+                    items-center gap-3 text-sm text-amber-800">
+                <p>&copy; 2026 MealMate. All rights reserved.</p>
+                <p>Made with care for budget-friendly meals.</p>
+            </div>
+
+        </div>
+    </footer>
+
+    <script>
+        // Account icon: click to open/close the menu; click elsewhere or press Esc to close
+        const accountBtn = document.getElementById('accountBtn');
+        const accountMenu = document.getElementById('accountMenu');
+        function setAccountMenu(open) {
+            accountMenu.classList.toggle('hidden', !open);
+            accountBtn.setAttribute('aria-expanded', open);
+        }
+        accountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setAccountMenu(accountMenu.classList.contains('hidden'));
+        });
+        document.addEventListener('click', () => setAccountMenu(false));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setAccountMenu(false); });
+    </script>
+
+</body>
+
+</html>

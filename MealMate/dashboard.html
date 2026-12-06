@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&family=Alegreya:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <title>My Dashboard | MealMate</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="js/script.js" defer></script>
+</head>
+
+<body class="bg-orange-50">
+    <header class="sticky top-0 z-30 bg-orange-100 shadow-sm">
+
+        <nav class="max-w-6xl mx-auto px-4 py-4 flex wrap flex items-center justify-between gap-4"
+            aria-label="Main navigation">
+
+            <a href="index.html" class="logo flex items-center gap-2 text-2xl text-amber-950 font-bold tracking-tight">
+                <img src="images/logo.png" alt="MealMate Logo" class="-mt-4 mr-140 w-30 h-10 object-contain">
+            </a> 
+
+            <button id="menuBtn" type="button" class="md:hidden text-2xl text-amber-950 p-2"
+                aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div id="navMenu" class="hidden w-full flex-col items-center gap-3 md:flex md:w-auto md:flex-row">
+
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="recipes.html">Recipes</a>
+                <a class="nav-link" href="pantry.html">Pantry</a>
+                <a class="nav-link" href="budget_planner.html">Planner</a>
+                <a class="nav-link active" href="dashboard.html">Dashboard</a>
+                <a class="nav-link" href="about.html">About</a>
+
+            </div>
+
+            <div class="relative max-md:order-2 max-md:ml-auto" id="accountWrap">
+                <button id="accountBtn" type="button" aria-label="Account menu" aria-haspopup="true"
+                    aria-expanded="false" aria-controls="accountMenu" class="cursor-pointer">
+                    <span
+                        class="grid place-items-center w-11 h-11 rounded-full bg-gradient-to-b from-stone-600 to-stone-900 text-white text-lg hover:opacity-90 transition">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                </button>
+
+                <!-- Dropdown panel: appears under the header, right-aligned -->
+                <div id="accountMenu"
+                    class="hidden absolute right-0 top-full mt-3 w-64 bg-white shadow-lg py-4 px-6 text-right z-40">
+                    <a href="login.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Log In</a>
+                    <a href="registration.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Sign Up</a>
+                    <a href="#contact"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Contact Us</a>
+                </div>
+            </div>
+        </nav>
+
+    </header>
+
+    <main id="app" class="max-w-6xl mx-auto px-4 md:px-6 py-8" v-cloak>
+        <h1 class="text-3xl font-bold text-amber-950">My Dashboard</h1>
+        <p class="text-gray-600 mb-6">Your pantry and your budget at a glance.</p>
+
+        <section v-if="needLogin" class="max-w-xl mx-auto bg-white rounded-2xl border border-orange-100 shadow-sm p-8 text-center">
+            <i class="fa-solid fa-lock text-4xl text-amber-800 mb-4"></i>
+            <h2 class="text-2xl font-bold text-amber-950 mb-2">Log in to see your dashboard</h2>
+            <p class="text-gray-600 mb-6">Your pantry and budget charts are only for you.</p>
+            <a href="login.html" class="inline-block bg-amber-800 hover:bg-amber-900 text-white px-5 py-3 rounded-xl font-medium">Log in</a>
+        </section>
+        <p v-else-if="error" class="bg-red-50 text-red-700 border border-red-200 rounded-lg px-4 py-3 mb-6" role="alert">{{ error }}</p>
+        <p v-else-if="!d" class="text-center py-20 text-gray-500"><i class="fa-solid fa-spinner fa-spin text-3xl"></i></p>
+
+        <template v-else>
+            <!-- headline numbers -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <stat-card icon="fa-box-open" label="Items in your pantry" :value="d.pantryCount"></stat-card>
+                <stat-card icon="fa-hourglass-half" label="Expiring within 7 days" :value="d.expiring.length"></stat-card>
+                <stat-card icon="fa-utensils" label="Meals planned" :value="d.planner.meals"></stat-card>
+                <stat-card icon="fa-peso-sign" label="Budget left" :value="peso(budgetLeft)"></stat-card>
+            </section>
+
+            <section class="grid md:grid-cols-2 gap-6">
+                <chart-card title="Your pantry by category" type="doughnut"
+                    :labels="d.pantryByCategory.map(r => r.label)" :values="d.pantryByCategory.map(r => +r.total)"></chart-card>
+
+                <chart-card title="Budget vs. planned spending (PHP)" type="bar"
+                    :labels="['Budget', 'Planned meals', 'Other spending']"
+                    :values="[d.planner.budget, d.planner.planned, d.planner.extra]"></chart-card>
+
+                <div class="bg-white rounded-2xl border border-orange-100 p-6 md:col-span-2">
+                    <h2 class="font-bold text-amber-950 mb-3">Expiring within 7 days</h2>
+                    <p v-if="!d.expiring.length" class="text-gray-500">Nothing is about to expire. 🎉</p>
+                    <ul v-else class="divide-y divide-orange-100">
+                        <li v-for="e in d.expiring" :key="e.name + e.expiration_date" class="py-2 flex justify-between gap-3">
+                            <span>{{ e.name }} <span class="text-gray-400 text-sm">({{ +e.quantity }} {{ e.unit }})</span></span>
+                            <span :class="e.days_left < 0 ? 'text-red-700 font-semibold' : 'text-amber-800'">
+                                {{ e.days_left < 0 ? 'Expired' : e.days_left === 0 ? 'Today' : e.days_left + ' day(s)' }}
+                            </span>
+                        </li>
+                    </ul>
+                    <div class="flex flex-wrap gap-4 mt-4">
+                        <a href="pantry.html" class="text-amber-800 font-medium hover:underline">Open pantry →</a>
+                        <a href="budget_planner.html" class="text-amber-800 font-medium hover:underline">Open planner →</a>
+                    </div>
+                </div>
+            </section>
+        </template>
+    </main>
+
+    <script>
+    const { createApp, ref, computed, onMounted, onBeforeUnmount, watch } = Vue;
+
+    // ---------- reusable components ----------
+    const StatCard = {
+        props: ['icon', 'label', 'value'],
+        template: `
+        <div class="bg-white rounded-2xl border border-orange-100 p-5">
+            <i :class="['fa-solid', icon, 'text-amber-800 text-xl']"></i>
+            <p class="text-2xl font-bold text-amber-950 mt-2">{{ value }}</p>
+            <p class="text-sm text-gray-500">{{ label }}</p>
+        </div>`
+    };
+
+    const PALETTE = ['#A83227', '#D97706', '#65803B', '#7C5E3C', '#E8A87C', '#4F6D7A', '#B08968', '#8E7DBE'];
+
+    const ChartCard = {
+        props: { title: String, type: String, labels: Array, values: Array, horizontal: Boolean },
+        setup(props) {
+            const canvas = ref(null);
+            let chart = null;                                   // kept outside Vue's reactivity on purpose
+            const hasData = () => props.values.length > 0 && props.values.some(v => v > 0);
+
+            function draw() {
+                if (chart) { chart.destroy(); chart = null; }
+                if (!canvas.value || !hasData()) return;
+                const round = props.type === 'doughnut';
+                chart = new Chart(canvas.value, {
+                    type: props.type,
+                    data: { labels: props.labels, datasets: [{
+                        data: props.values,
+                        backgroundColor: round ? PALETTE : PALETTE[0],
+                        borderRadius: round ? 0 : 6
+                    }] },
+                    options: {
+                        indexAxis: props.horizontal ? 'y' : 'x',
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: round, position: 'bottom' } },
+                        scales: round ? {} : { [props.horizontal ? 'x' : 'y']: { beginAtZero: true, ticks: { precision: 0 } } }
+                    }
+                });
+            }
+            onMounted(draw);
+            watch(() => [props.labels, props.values], draw);
+            onBeforeUnmount(() => chart && chart.destroy());
+            return { canvas, hasData };
+        },
+        template: `
+        <div class="bg-white rounded-2xl border border-orange-100 p-6">
+            <h2 class="font-bold text-amber-950 mb-3">{{ title }}</h2>
+            <div class="relative h-64">
+                <canvas v-show="hasData()" ref="canvas" role="img" :aria-label="title"></canvas>
+                <p v-if="!hasData()" class="absolute inset-0 grid place-items-center text-gray-500">No data to show yet.</p>
+            </div>
+        </div>`
+    };
+
+    createApp({
+        components: { StatCard, ChartCard },
+        setup() {
+            const d = ref(null);
+            const error = ref('');
+            const needLogin = ref(false);
+            const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const budgetLeft = computed(() => d.value ? d.value.planner.budget - d.value.planner.planned - d.value.planner.extra : 0);
+
+            onMounted(async () => {
+                try {
+                    const res = await fetch('php/dashboard.php', { cache: 'no-store' });
+                    if (res.status === 403) { window.location.href = 'Admin_dashboard.html'; return; }   // admins have their own page
+                    if (res.status === 401) { needLogin.value = true; return; }
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.error || 'Could not load the dashboard.');
+                    d.value = data;
+                } catch (e) {
+                    error.value = e.message || 'Could not reach the server. Is XAMPP running?';
+                }
+            });
+            return { d, error, needLogin, peso, budgetLeft };
+        }
+    }).mount('#app');
+    </script>
+    <style>[v-cloak]{display:none}</style>
+</body>
+
+</html>

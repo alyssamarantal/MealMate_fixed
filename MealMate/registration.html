@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MealMate</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body class="grid md:grid-cols-2 gap-4 items-center bg-orange-50 px-20 py-20 ">
+    <div>
+        <img src="images/ingredient.png" class="w-full h-full object-cover rounded-2xl">
+    </div>
+
+    <div class="bg-white border border-orange-100 p-18">
+        <h2 class="text-xl font-bold">Create your Account</h2>
+        <p class="text-sm text-slate-800">Sign up to Get Started.</p>
+
+        <label for="f_name" class="mt-7 block font-medium">
+            Full name
+        </label>
+        <input id="f_name" name="name" type="text" placeholder="Full name"
+            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+
+        <label for="email" class="mt-2 block font-medium">
+            Email
+        </label>
+        <input id="email" name="email" type="email" placeholder="Email"
+            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+
+        <label for="password" class="mt-2 block font-medium">
+            Password
+        </label>
+        <input id="password" name="password" type="password" placeholder="Password"
+            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+
+        <label for="confirm" class="mt-2 block font-medium">
+            Confirm password
+        </label>
+        <input id="confirm" name="confirm" type="password" placeholder="Confirm password"
+            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+
+        <div class="flex items-center justify-between gap-4">
+
+            <label class="flex items-center gap-2 text-sm mt-2">
+                <input type="checkbox" id="agree" class="w-4 h-4 accent-orange-800">
+                I agree to the Terms and Privacy Policy.
+            </label>
+
+        </div>
+        <p id="regMsg" class="text-sm text-red-700 mt-2 hidden"></p>
+        <button id="registerBtn" type="button"
+            class="w-full bg-orange-800 text-white font-semibold py-2 mt-4 rounded-full hover:bg-orange-900 cursor-pointer">
+            Create Account
+        </button>
+
+        <p class="text-center text-sm mt-2">
+            Already have an Account?
+            <a href="login.html" class="font-semibold text-sm hover:underline">Log in</a>
+        </p>
+        </section>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const btn = document.getElementById("registerBtn");
+            const msg = document.getElementById("regMsg");
+            const show = (t) => { msg.textContent = t; msg.classList.remove("hidden"); };
+
+            btn.addEventListener("click", async () => {
+                msg.classList.add("hidden");
+                if (!document.getElementById("agree").checked) {
+                    show("Please agree to the Terms and Privacy Policy.");
+                    return;
+                }
+                const data = new FormData();
+                data.append("name", document.getElementById("f_name").value);
+                data.append("email", document.getElementById("email").value);
+                data.append("password", document.getElementById("password").value);
+                data.append("confirm", document.getElementById("confirm").value);
+
+                try {
+                    const res = await fetch("php/Register.php", { method: "POST", body: data });
+                    const result = await res.json();
+                    if (result.success) {
+                        window.location.href = "login.html";
+                    } else {
+                        show(result.error || "Registration failed.");
+                    }
+                } catch (err) {
+                    show("Could not reach the server. Open this page through http://localhost/ (not port 5500) and make sure Apache and MySQL are running.");
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | MealMate</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body class="grid md:grid-cols-2 gap-4 items-center bg-orange-50 px-20 py-20 ">
+    <div>
+        <img src="images/ingredient.png" class="w-full h-full object-cover rounded-2xl">
+    </div>
+
+    <div class="bg-white rounded-2xl border border-orange-100 p-18">
+        <h2 class="text-xl font-bold">Login</h2>
+        <p class="text-sm text-slate-800">Enter your details to continue.</p>
+
+        <label for="email2" class="mt-7 block font-medium">
+            Email
+        </label>
+        <input id="email2" name="email" type="email" placeholder="Email"
+            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+
+        <label for="password2" class="mt-2 block font-medium">
+            Password
+        </label>
+        <input id="password2" name="password" type="password" placeholder="Password"
+            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+
+        <div class="flex items-center justify-between gap-4">
+
+            <label class="flex items-center gap-2 text-sm mt-2">
+                <input type="checkbox" id="rememberMe" class="w-4 h-4 accent-orange-800">
+                Remember me
+            </label>
+
+            <a href="forgot-password.html" class="font-semibold text-sm  hover:underline">
+                Forgot Password?
+            </a>
+
+        </div>
+        <p id="loginMsg" class="text-sm text-red-700 mt-2 hidden"></p>
+        <button id="loginBtn" type="button"
+            class="w-full bg-orange-800 mb-2 text-white font-semibold py-2 mt-4 rounded-full hover:bg-orange-900 cursor-pointer">
+            Log in
+        </button>
+
+        <p class="text-center text-sm">
+            New to MealMate?
+            <a href="registration.html" class="font-semibold text-sm hover:underline">Create an account</a>
+        </p>
+
+
+        </section>
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const btn = document.getElementById("loginBtn");
+            const msg = document.getElementById("loginMsg");
+            const show = (t) => { msg.textContent = t; msg.classList.remove("hidden"); };
+
+            async function login() {
+                msg.classList.add("hidden");
+                const data = new FormData();
+                data.append("email", document.getElementById("email2").value);
+                data.append("password", document.getElementById("password2").value);
+                if (document.getElementById("rememberMe").checked) data.append("remember", "1");
+
+                try {
+                    const res = await fetch("php/Login.php", { method: "POST", body: data });
+                    const result = await res.json();
+                    if (result.success) {
+                        window.location.href = result.redirect || "index.html";
+                    } else {
+                        show(result.error || "Login failed.");
+                    }
+                } catch (err) {
+                    show("Could not reach the server. Open this page through http://localhost/ (not port 5500) and make sure Apache and MySQL are running.");
+                }
+            }
+
+            btn.addEventListener("click", login);
+            document.getElementById("password2").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,55 @@
+.nav-link {
+  padding-bottom: 5px;
+  font-weight: 400;
+  border-bottom: 2px solid transparent;
+  color:#6e6d6d;
+   white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.nav-link.active {
+  border-bottom:2px solid #A83227;
+  color:#A83227;
+}
+
+.nav-link:hover {
+  border-bottom:2px solid #A83227;
+  color: #A83227;
+
+}
+
+.logo, .note, .tips {
+    font-family: 'Caveat', sans-serif;
+}
+
+body {
+  font-family:'Poppins', sans-serif;
+}
+
+h1{
+  font-family:'Alegreya', Georgia, serif;
+}
+
+
+/* ===== Adaptive transparent navbar ===== */
+.site-header {
+  background: rgba(255, 237, 213, 0.72);          /* translucent cream */
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+  transition: background-color .3s ease, box-shadow .3s ease;
+}
+.site-header .nav-link { transition: color .3s ease, border-color .3s ease; }
+
+/* dark mode: used while a dark section is behind the header */
+.site-header.nav-dark {
+  background: rgba(28, 22, 18, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.site-header.nav-dark .nav-link { color: #f5f0eb; }
+.site-header.nav-dark .nav-link:hover,
+.site-header.nav-dark .nav-link.active {
+  color: #ffb4a8;
+  border-bottom-color: #ffb4a8;
+}
+.site-header.nav-dark #menuBtn { color: #fff; }
