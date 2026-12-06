@@ -20,6 +20,15 @@ if ($name === "" || $message === "" || !filter_var($email, FILTER_VALIDATE_EMAIL
     json_out(["success" => false, "error" => "Please fill in all fields correctly."], 400);
 }
 
+// Message length: not too short (one letter is not a message) and not too long
+$length = text_len($message);
+if ($length < 10) {
+    json_out(["success" => false, "error" => "Your message is too short. Please write at least 10 characters."], 400);
+}
+if ($length > 1000) {
+    json_out(["success" => false, "error" => "Your message is too long. Please keep it under 1000 characters."], 400);
+}
+
 // If the sender is logged in, remember their account
 $userId = !empty($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : null;
 

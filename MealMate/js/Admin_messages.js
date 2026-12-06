@@ -195,6 +195,68 @@ document.addEventListener("DOMContentLoaded", () => {
     render();
   }
 
+  // ---------- delete warning modal (same look as the Ingredients delete pop-up) ----------
+  // Resolves true (Delete) or false (Cancel / x / Esc / click outside)
+  let deleteModal;
+  function buildDeleteModal() {
+    deleteModal = document.createElement("div");
+    deleteModal.className = "hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4";
+    deleteModal.innerHTML = `
+      <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 max-h-[90vh] overflow-y-auto"
+           role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="deleteModalTitle" class="text-xl font-bold text-amber-950">Delete message?</h2>
+          <button type="button" id="deleteCloseBtn" aria-label="Close"
+            class="text-2xl leading-none text-gray-500 hover:text-gray-800">&times;</button>
+        </div>
+        <p class="text-gray-700 mb-6">Are you sure you want to delete the message from
+          <strong id="deleteModalName"></strong>? This cannot be undone.</p>
+        <div class="flex justify-end gap-3">
+          <button type="button" id="deleteCancelBtn"
+            class="px-4 py-2 rounded-lg border border-orange-200 hover:bg-orange-50">Cancel</button>
+          <button type="button" id="deleteConfirmBtn"
+            class="px-5 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-white font-medium">Delete</button>
+        </div>
+      </div>`;
+    document.body.appendChild(deleteModal);
+  }
+
+  function confirmDelete(senderName) {
+    if (!deleteModal) buildDeleteModal();
+
+    const closeBtn = deleteModal.querySelector("#deleteCloseBtn");
+    const cancelBtn = deleteModal.querySelector("#deleteCancelBtn");
+    const confirmBtn = deleteModal.querySelector("#deleteConfirmBtn");
+    const previousFocus = document.activeElement;
+
+    deleteModal.querySelector("#deleteModalName").textContent = senderName;
+    deleteModal.classList.remove("hidden");
+    cancelBtn.focus();   // the safe choice is focused first
+
+    return new Promise(resolve => {
+      function close(result) {
+        deleteModal.classList.add("hidden");
+        closeBtn.removeEventListener("click", onCancel);
+        cancelBtn.removeEventListener("click", onCancel);
+        confirmBtn.removeEventListener("click", onConfirm);
+        deleteModal.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onKey);
+        if (previousFocus && previousFocus.focus) previousFocus.focus();
+        resolve(result);
+      }
+      const onCancel = () => close(false);
+      const onConfirm = () => close(true);
+      const onBackdrop = (e) => { if (e.target === deleteModal) close(false); };
+      const onKey = (e) => { if (e.key === "Escape") close(false); };
+
+      closeBtn.addEventListener("click", onCancel);
+      cancelBtn.addEventListener("click", onCancel);
+      confirmBtn.addEventListener("click", onConfirm);
+      deleteModal.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onKey);
+    });
+  }
+
   toggleReadBtn.addEventListener("click", async () => {
     const m = selected();
     if (!m) return;
@@ -203,7 +265,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   deleteMsgBtn.addEventListener("click", async () => {
     const m = selected();
-    if (!m || !confirm(`Delete the message from ${m.name}? This can't be undone.`)) return;
+    if (!m) return;
+    if (!(await confirmDelete(m.name))) return;   // warning modal: Cancel stops here
     const r = await api({ action: "delete", id: m.id });
     if (!r.success) return showToast(r.error || "Could not delete.", true);
     messages = messages.filter(x => x.id !== m.id);
@@ -221,6 +284,24 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   msgSearch.addEventListener("input", render);
+
+  // Suggestions while typing: sender names and emails
+  if (window.attachSuggestions) {
+    window.attachSuggestions(msgSearch, q => {
+      const seen = new Set();
+      const out = [];
+      messages.forEach(x => {
+        [[x.name, "Name"], [x.email, "Email"]].forEach(([text, tag]) => {
+          const key = String(text || "").toLowerCase();
+          if (key && key.includes(q) && !seen.has(key)) { seen.add(key); out.push({ text, tag }); }
+        });
+      });
+      out.sort((a, b) =>
+        (a.text.toLowerCase().startsWith(q) ? 0 : 1) - (b.text.toLowerCase().startsWith(q) ? 0 : 1) ||
+        a.text.localeCompare(b.text));
+      return out.slice(0, 6);
+    });
+  }
   msgFilter.addEventListener("change", render);
 
   load();

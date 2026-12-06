@@ -64,6 +64,136 @@ document.addEventListener("DOMContentLoaded", () => {
     .then(res => res.json())
     .catch(() => ({ loggedIn: false }));
 
+  // "Log in to see ..." box (same look as the Dashboard). Replaces `content` for visitors who aren't logged in.
+  function showLoginBox(content, heading, text) {
+    if (content) content.classList.add("hidden");
+    const box = document.createElement("section");
+    box.className = "bg-orange-50 px-4 pb-20 md:px-14 lg:px-24";
+    box.innerHTML = `
+      <div class="max-w-xl mx-auto bg-white rounded-2xl border border-orange-100 shadow-sm p-8 text-center">
+        <h2 class="text-2xl font-bold text-amber-950 mb-2"></h2>
+        <p class="text-gray-600 mb-6"></p>
+        <a href="login.html" class="inline-block bg-amber-800 hover:bg-amber-900 text-white px-5 py-3 rounded-xl font-medium">Log in</a>
+      </div>`;
+    box.querySelector("h2").textContent = heading;
+    box.querySelector("p").textContent = text;
+    if (content) content.insertAdjacentElement("beforebegin", box);
+    else document.body.appendChild(box);
+  }
+
+  // Pop-ups are written in the HTML; this wires up closing (data-close buttons, click outside, Esc)
+  function setupModal(overlay) {
+    const modal = {
+      overlay,
+      open() { overlay.classList.remove("hidden"); },
+      close() { overlay.classList.add("hidden"); }
+    };
+    overlay.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", modal.close));
+    overlay.addEventListener("click", e => { if (e.target === overlay) modal.close(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") modal.close(); });
+    return modal;
+  }
+
+  // SEARCH SUGGESTIONS: a dropdown under a search box while typing.
+  //   getSuggestions(query) -> [{ text, tag }]   (query is lower-case and trimmed; tag is the small grey label)
+  // Picking a suggestion fills the box and fires the box's normal "input" event, so the page filters right away.
+  function attachSuggestions(input, getSuggestions) {
+    if (!input || input.dataset.suggestions) return;
+    input.dataset.suggestions = "on";
+
+    const wrap = input.parentElement;
+    if (getComputedStyle(wrap).position === "static") wrap.classList.add("relative");
+
+    const box = document.createElement("ul");
+    box.id = "suggestions-" + Math.random().toString(36).slice(2, 8);
+    box.setAttribute("role", "listbox");
+    box.className = "hidden absolute left-0 right-0 top-full mt-1 bg-white border border-orange-200 rounded-xl shadow-lg z-40 overflow-hidden max-h-72 overflow-y-auto";
+    wrap.appendChild(box);
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("aria-controls", box.id);
+
+    let items = [];
+    let active = -1;
+    let picking = false;
+
+    function close() {
+      box.classList.add("hidden");
+      box.replaceChildren();
+      items = [];
+      active = -1;
+    }
+
+    function highlight() {
+      [...box.children].forEach((li, i) => li.classList.toggle("bg-orange-100", i === active));
+    }
+
+    function pick(item) {
+      picking = true;
+      input.value = item.text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));   // the page's own filter runs
+      picking = false;
+      close();
+    }
+
+    function build() {
+      if (picking) return;
+      const q = input.value.toLowerCase().trim();
+      if (!q) return close();
+
+      items = getSuggestions(q) || [];
+      if (!items.length) return close();
+
+      box.replaceChildren();
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.className = "flex items-center justify-between gap-3 px-4 py-2 cursor-pointer text-slate-800 hover:bg-orange-100";
+
+        const label = document.createElement("span");
+        label.className = "truncate";
+        label.textContent = item.text;
+
+        const tag = document.createElement("span");
+        tag.className = "shrink-0 text-xs text-slate-500";
+        tag.textContent = item.tag || "";
+
+        li.append(label, tag);
+        li.addEventListener("mousedown", e => { e.preventDefault(); pick(item); });   // before the box loses focus
+        box.appendChild(li);
+      });
+      active = -1;
+      box.classList.remove("hidden");
+    }
+
+    input.addEventListener("input", build);
+    input.addEventListener("focus", build);
+    input.addEventListener("keydown", e => {
+      if (box.classList.contains("hidden")) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); active = (active + 1) % items.length; highlight(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); active = (active - 1 + items.length) % items.length; highlight(); }
+      else if (e.key === "Enter" && active >= 0) { e.preventDefault(); pick(items[active]); }
+      else if (e.key === "Escape") close();
+    });
+    document.addEventListener("click", e => {
+      if (e.target !== input && !box.contains(e.target)) close();
+    });
+  }
+  window.attachSuggestions = attachSuggestions;   // the admin pages use it too
+
+  // Helper for the pages below: unique texts that contain the query, ones that start with it first
+  function matchTexts(entries, q, limit) {
+    const seen = new Set();
+    const found = [];
+    entries.forEach(e => {
+      const key = String(e.text || "").toLowerCase().trim();
+      if (key && key.includes(q) && !seen.has(key)) { seen.add(key); found.push(e); }
+    });
+    found.sort((a, b) =>
+      (a.text.toLowerCase().startsWith(q) ? 0 : 1) - (b.text.toLowerCase().startsWith(q) ? 0 : 1) ||
+      a.text.localeCompare(b.text));
+    return found.slice(0, limit);
+  }
+
   function showMsg(el, text, type) {
     if (!el) return;
     el.textContent = text;
@@ -770,98 +900,22 @@ document.addEventListener("DOMContentLoaded", () => {
     picker.hidden = false;
   }
 
-  // SEARCH SUGGESTIONS (recipes page): a dropdown under the search box while typing
+  // SEARCH SUGGESTIONS (recipes page): recipe names and ingredients
 
   function setupSearchSuggestions() {
     if (!searchInput || !/\/recipes\.html$/i.test(window.location.pathname)) return;
 
-    const box = document.createElement("ul");
-    box.id = "searchSuggestions";
-    box.setAttribute("role", "listbox");
-    box.className = "hidden absolute left-0 right-0 top-full mt-1 bg-white border border-orange-200 rounded-xl shadow-lg z-40 overflow-hidden";
-    searchInput.parentElement.appendChild(box);
-    searchInput.setAttribute("autocomplete", "off");
-    searchInput.setAttribute("aria-controls", "searchSuggestions");
-
-    let items = [];
-    let active = -1;
-
-    function close() {
-      box.classList.add("hidden");
-      box.replaceChildren();
-      items = [];
-      active = -1;
-    }
-
-    function highlight() {
-      [...box.children].forEach((li, i) => {
-        li.classList.toggle("bg-orange-100", i === active);
-      });
-    }
-
-    function pick(item) {
-      searchInput.value = item.text;
-      close();
-      filterRecipes();
-    }
-
-    function build() {
-      const q = searchInput.value.toLowerCase().trim();
-      if (!q) return close();
-
-      const recipeNames = [];
-      const ingredientNames = new Map();
+    attachSuggestions(searchInput, q => {
+      const recipeEntries = [];
+      const ingredientEntries = [];
       getRecipeCards().forEach(card => {
-        const name = card.dataset.name || "";
-        if (name.toLowerCase().includes(q)) recipeNames.push(name);
-        cardIngredientNames(card).forEach(ing => {
-          const key = normIng(ing);
-          if (ing && ing.toLowerCase().includes(q) && !ingredientNames.has(key)) ingredientNames.set(key, ing.trim());
-        });
+        recipeEntries.push({ text: card.dataset.name || "", tag: "Recipe" });
+        cardIngredientNames(card).forEach(ing => ingredientEntries.push({ text: ing.trim(), tag: foodGroupOf(ing) }));
       });
-
-      const starts = (t) => (t.toLowerCase().startsWith(q) ? 0 : 1);
-      recipeNames.sort((a, b) => starts(a) - starts(b) || a.localeCompare(b));
-      const ingList = [...ingredientNames.values()].sort((a, b) => starts(a) - starts(b) || a.localeCompare(b));
-
-      items = [
-        ...recipeNames.slice(0, 5).map(text => ({ text, type: "recipe" })),
-        ...ingList.slice(0, 3).map(text => ({ text, type: "ingredient" }))
+      return [
+        ...matchTexts(recipeEntries, q, 5),
+        ...matchTexts(ingredientEntries, q, 3)
       ];
-      if (!items.length) return close();
-
-      box.replaceChildren();
-      items.forEach(item => {
-        const li = document.createElement("li");
-        li.setAttribute("role", "option");
-        li.className = "flex items-center justify-between gap-3 px-4 py-2 cursor-pointer text-slate-800 hover:bg-orange-100";
-
-        const label = document.createElement("span");
-        label.textContent = item.text;
-
-        const tag = document.createElement("span");
-        tag.className = "text-xs text-slate-500";
-        tag.textContent = item.type === "recipe" ? "Recipe" : foodGroupOf(item.text);
-
-        li.append(label, tag);
-        li.addEventListener("mousedown", e => { e.preventDefault(); pick(item); });   // before the box loses focus
-        box.appendChild(li);
-      });
-      active = -1;
-      box.classList.remove("hidden");
-    }
-
-    searchInput.addEventListener("input", build);
-    searchInput.addEventListener("focus", build);
-    searchInput.addEventListener("keydown", e => {
-      if (box.classList.contains("hidden")) return;
-      if (e.key === "ArrowDown") { e.preventDefault(); active = (active + 1) % items.length; highlight(); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); active = (active - 1 + items.length) % items.length; highlight(); }
-      else if (e.key === "Enter" && active >= 0) { e.preventDefault(); pick(items[active]); }
-      else if (e.key === "Escape") close();
-    });
-    document.addEventListener("click", e => {
-      if (e.target !== searchInput && !box.contains(e.target)) close();
     });
   }
 
@@ -905,17 +959,39 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (carouselImages.length > 0 && nextBtn && prevBtn) {
-    nextBtn.addEventListener("click", () => {
-      currentImage = (currentImage + 1) % carouselImages.length;
-      showImage(currentImage);
-    });
+    const SLIDE_MS = 4000;   // change picture every 4 seconds
+    let slideTimer = null;
 
-    prevBtn.addEventListener("click", () => {
-      currentImage = (currentImage - 1 + carouselImages.length) % carouselImages.length;
+    function goTo(index) {
+      currentImage = (index + carouselImages.length) % carouselImages.length;
       showImage(currentImage);
-    });
+    }
+
+    // Automatic sliding
+    function startAuto() {
+      stopAuto();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // respect the user's setting
+      slideTimer = setInterval(() => goTo(currentImage + 1), SLIDE_MS);
+    }
+    function stopAuto() {
+      clearInterval(slideTimer);
+      slideTimer = null;
+    }
+
+    // Manual buttons still work; the timer restarts so the picture doesn't jump right after a click
+    nextBtn.addEventListener("click", () => { goTo(currentImage + 1); startAuto(); });
+    prevBtn.addEventListener("click", () => { goTo(currentImage - 1); startAuto(); });
+
+    // Pause while the mouse is over the carousel (or a button has focus), and while the tab is hidden
+    const carouselBox = nextBtn.parentElement;
+    carouselBox.addEventListener("mouseenter", stopAuto);
+    carouselBox.addEventListener("mouseleave", startAuto);
+    carouselBox.addEventListener("focusin", stopAuto);
+    carouselBox.addEventListener("focusout", startAuto);
+    document.addEventListener("visibilitychange", () => (document.hidden ? stopAuto() : startAuto()));
 
     showImage(currentImage);
+    startAuto();
   }
 
   // BUDGET PLANNER
@@ -989,6 +1065,70 @@ document.addEventListener("DOMContentLoaded", () => {
       el.hidden = !text;
     }
 
+    // ---------- pop-ups (the markup is in budget_planner.html) ----------
+    const deleteMealModal = setupModal(document.getElementById("deleteMealModal"));
+    const deleteMealName = document.getElementById("deleteMealName");
+    const deleteMealCancel = document.getElementById("deleteMealCancel");
+    const deleteMealConfirm = document.getElementById("deleteMealConfirm");
+    let mealToDelete = null;
+
+    function askDeleteMeal(meal) {
+      mealToDelete = meal;
+      deleteMealName.textContent = meal.name;
+      deleteMealModal.open();
+      deleteMealCancel.focus();   // the safe choice first
+    }
+    deleteMealConfirm.addEventListener("click", () => {
+      const index = state.meals.indexOf(mealToDelete);
+      if (index !== -1) {
+        state.meals.splice(index, 1);
+        save();
+        renderAll();
+      }
+      mealToDelete = null;
+      deleteMealModal.close();
+    });
+
+    const editMealModal = setupModal(document.getElementById("editMealModal"));
+    const editMealForm = document.getElementById("editMealForm");
+    const editMealError = document.getElementById("editMealError");
+    const editMealName = document.getElementById("editMealName");
+    const editMealIngredients = document.getElementById("editMealIngredients");
+    const editMealCost = document.getElementById("editMealCost");
+    let mealToEdit = null;
+
+    function openEditMeal(meal) {
+      mealToEdit = meal;
+      editMealName.value = meal.name;
+      editMealIngredients.value = meal.ingredients || "";
+      editMealCost.value = meal.cost;
+      editMealError.classList.add("hidden");
+      editMealModal.open();
+      editMealName.focus();
+    }
+    editMealForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = editMealName.value.trim();
+      const cost = parseFloat(editMealCost.value);
+      let problem = "";
+      if (!name) problem = "Please enter the meal name.";
+      else if (isNaN(cost) || cost <= 0) problem = "Please enter a cost greater than 0.";
+      if (problem) {
+        editMealError.textContent = problem;
+        editMealError.classList.remove("hidden");
+        return;
+      }
+      if (mealToEdit) {
+        mealToEdit.name = name;
+        mealToEdit.ingredients = editMealIngredients.value.trim();
+        mealToEdit.cost = cost;
+        save();
+        renderAll();
+      }
+      mealToEdit = null;
+      editMealModal.close();
+    });
+
     function renderMeals() {
       mealList.innerHTML = "";
       mealsEmpty.hidden = state.meals.length > 0;
@@ -1012,16 +1152,29 @@ document.addEventListener("DOMContentLoaded", () => {
         const price = document.createElement("p");
         price.className = "font-bold text-amber-900";
         price.textContent = peso(meal.cost);
+
+        // Edit + delete icons
+        const actions = document.createElement("div");
+        actions.className = "mt-1 flex justify-end gap-3 text-lg";
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "text-amber-800 hover:text-amber-950 cursor-pointer";
+        edit.setAttribute("aria-label", "Edit " + meal.name);
+        edit.title = "Edit";
+        edit.innerHTML = '<i class="fa-solid fa-pen-to-square"></i>';
+        edit.addEventListener("click", () => openEditMeal(meal));
+
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.className = "text-sm text-red-600 hover:underline cursor-pointer";
-        remove.textContent = "Remove";
-        remove.addEventListener("click", () => {
-          state.meals.splice(index, 1);
-          save();
-          renderAll();
-        });
-        right.append(price, remove);
+        remove.className = "text-red-600 hover:text-red-800 cursor-pointer";
+        remove.setAttribute("aria-label", "Delete " + meal.name);
+        remove.title = "Delete";
+        remove.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        remove.addEventListener("click", () => askDeleteMeal(meal));
+
+        actions.append(edit, remove);
+        right.append(price, actions);
 
         li.append(info, right);
         mealList.appendChild(li);
@@ -1057,9 +1210,9 @@ document.addEventListener("DOMContentLoaded", () => {
         message.textContent = `Careful! You've used ${Math.round(percent)}% of your budget. ${peso(remaining)} left.`;
         message.style.color = "#c2410c";
       } else {
-        progress.style.backgroundColor = "#e17e5d";
+        progress.style.backgroundColor = "#7dd58b";
         message.textContent = `You're on track! ${peso(remaining)} left (${Math.round(percent)}% used).`;
-        message.style.color = "#e17e5d";
+        message.style.color = "#54b866";
       }
     }
 
@@ -1121,12 +1274,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     authReady.then(async user => {
       if (!user.loggedIn) {
-        note.append("Your plan is saved only in this browser. ");
-        const link = document.createElement("a");
-        link.href = "login.html";
-        link.className = "font-semibold underline";
-        link.textContent = "Log in";
-        note.append(link, " to save it to your account.");
+        // Not logged in: show the "Log in" box instead of the planner
+        showLoginBox(addMealBtn.closest("section"), "Log in to use your planner", "Your meal plan and budget are only for you.");
         return;
       }
 
@@ -1173,6 +1322,22 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .catch(() => { /* not logged in or server off: leave the form empty */ });
 
+    // Message length limits (the server checks them too)
+    const MESSAGE_MIN = 10;
+    const MESSAGE_MAX = 1000;
+
+    // Live counter under the message box
+    const messageBox = document.querySelector("#contactMessage");
+    const messageCount = document.querySelector("#messageCount");
+    function updateMessageCount() {
+      if (!messageBox || !messageCount) return;
+      const n = messageBox.value.trim().length;
+      messageCount.textContent = `${n} / ${MESSAGE_MAX} characters (at least ${MESSAGE_MIN})`;
+      messageCount.className = "text-xs mt-1 " + (n > 0 && n < MESSAGE_MIN ? "text-red-600" : "text-gray-500");
+    }
+    messageBox?.addEventListener("input", updateMessageCount);
+    contactForm.addEventListener("reset", () => setTimeout(updateMessageCount));
+
     contactForm.addEventListener("submit", function (event) {
       event.preventDefault();
 
@@ -1206,8 +1371,15 @@ document.addEventListener("DOMContentLoaded", () => {
         isValid = false;
       }
 
-      if (message.value.trim() === "") {
+      const messageLength = message.value.trim().length;
+      if (messageLength === 0) {
         messageError.textContent = "Please enter your message.";
+        isValid = false;
+      } else if (messageLength < MESSAGE_MIN) {
+        messageError.textContent = `Your message is too short. Please write at least ${MESSAGE_MIN} characters (you have ${messageLength}).`;
+        isValid = false;
+      } else if (messageLength > MESSAGE_MAX) {
+        messageError.textContent = `Your message is too long. Please keep it under ${MESSAGE_MAX} characters.`;
         isValid = false;
       }
 
@@ -1294,11 +1466,24 @@ document.addEventListener("DOMContentLoaded", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body)
         } : undefined);
-        if (res.status === 401) { window.location.href = "login.html"; return { success: false }; }
+        if (res.status === 401) { showLoginNeeded(); return { success: false }; }
         return await res.json();
       } catch (e) {
         return { success: false, error: "Could not reach the server. Is Apache running?" };
       }
+    }
+
+    // Not logged in: show a "Log in" box (like the Dashboard) instead of sending the visitor away
+    let loginBoxShown = false;
+    function showLoginNeeded() {
+      if (loginBoxShown) return;
+      loginBoxShown = true;
+
+      document.getElementById("addIngredientBtn")?.classList.add("hidden");
+      ingredientModal.classList.add("hidden");
+      document.getElementById("deleteModal")?.classList.add("hidden");
+
+      showLoginBox(tableBody.closest("section"), "Log in to see your pantry", "Your pantry items are only for you.");
     }
 
     async function loadItems() {
@@ -1447,6 +1632,10 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderAll() { renderTable(); renderSummary(); }
 
     pantrySearch?.addEventListener("input", renderTable);
+
+    // Suggestions while typing: ingredient names in the pantry
+    attachSuggestions(pantrySearch, q =>
+      matchTexts(items.map(i => ({ text: i.name, tag: i.category })), q, 6));
     pantryCategory?.addEventListener("change", renderTable);
 
     // Add / edit modal

@@ -186,6 +186,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   adminSearch?.addEventListener("input", renderTable);
 
+  // Suggestions while typing: recipe names
+  if (window.attachSuggestions) {
+    window.attachSuggestions(adminSearch, q => {
+      const seen = new Set();
+      return recipes
+        .filter(x => x.name.toLowerCase().includes(q) && !seen.has(x.name.toLowerCase()) && seen.add(x.name.toLowerCase()))
+        .sort((a, b) =>
+          (a.name.toLowerCase().startsWith(q) ? 0 : 1) - (b.name.toLowerCase().startsWith(q) ? 0 : 1) ||
+          a.name.localeCompare(b.name))
+        .slice(0, 6)
+        .map(x => ({ text: x.name, tag: "Recipe" }));
+    });
+  }
+
   // ---------- ingredient rows in the form ----------
   function addIngredientRow(ing) {
     const row = document.createElement("div");

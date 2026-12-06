@@ -180,14 +180,15 @@
                     <label for="contactMessage" class="mb-2 block font-medium">
                         Message
                     </label>
-                    <textarea id="contactMessage" name="message" rows="4" required
+                    <textarea id="contactMessage" name="message" rows="4" required maxlength="1000"
                         placeholder="Write your message here..."
                         class="w-full min-h-32 px-4 py-3 rounded-2xl border border-orange-100 outline-none focus:border-orange-700 resize-y"></textarea>
+                    <p id="messageCount" class="text-xs text-gray-500 mt-1">0 / 1000 characters (at least 10)</p>
                     <p id="messageError" class="text-sm text-red-600 mt-1"></p>
                 </div>
 
                 <button type="submit"
-                    class="w-full bg-orange-700/60 text-white font-semibold py-3 mt-2 rounded-full hover:bg-orange-700/80 transition cursor-pointer">
+                    class="w-full bg-orange-800 text-white font-semibold py-3 mt-2 rounded-full hover:bg-orange-900 transition cursor-pointer">
                     Send Message
                 </button>
 
