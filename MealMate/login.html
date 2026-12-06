@@ -7,61 +7,103 @@
     <title>Login | MealMate</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
 </head>
 
-<body class="grid md:grid-cols-2 gap-4 items-center bg-orange-50 px-20 py-20 ">
-    <div>
-        <img src="images/ingredient.png" class="w-full h-full object-cover rounded-2xl">
-    </div>
+<body class="bg-white text-[#2b1b12]" style="font-family:'Poppins',sans-serif">
+    <main class="grid min-h-screen md:grid-cols-2">
 
-    <div class="bg-white rounded-2xl border border-orange-100 p-18">
-        <h2 class="text-xl font-bold">Login</h2>
-        <p class="text-sm text-slate-800">Enter your details to continue.</p>
+        <aside
+            class="relative hidden items-center justify-center overflow-hidden rounded-l-none bg-gradient-to-br from-[#c4463a] via-[#a83227] to-[#7d1f17] md:flex md:rounded-tl-none">
+            <svg class="absolute inset-0 h-full w-full" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice"
+                fill="none" aria-hidden="true">
+                <path d="M-40 120 C 140 40, 320 240, 640 100" stroke="white" stroke-opacity=".13" stroke-width="42" />
+                <path d="M-80 560 C 100 420, 300 700, 380 800" stroke="white" stroke-opacity=".10" stroke-width="46" />
+                <path d="M420 -40 C 330 200, 520 380, 650 320" stroke="white" stroke-opacity=".10" stroke-width="30" />
+                <path d="M200 820 C 360 640, 520 760, 660 640" stroke="white" stroke-opacity=".10" stroke-width="40" />
+            </svg>
 
-        <label for="email2" class="mt-7 block font-medium">
-            Email
-        </label>
-        <input id="email2" name="email" type="email" placeholder="Email"
-            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+            <div class="relative h-[26rem] w-[19rem] lg:h-[30rem] lg:w-[22rem]">
+                <div
+                    class="absolute inset-0 rounded-[2rem] border border-white/35 bg-white/15 shadow-2xl backdrop-blur-sm">
+                </div>
+                <img src="images/auth-dish.png" alt="A plate of pakbet"
+                    class="absolute -bottom-10 -right-24 w-[19rem] drop-shadow-[0_20px_30px_rgba(0,0,0,.35)] lg:-right-28 lg:w-[23rem]">
+                <p class="absolute left-7 top-8 max-w-[11rem] text-2xl font-semibold text-white">Good food, small
+                    budget.</p>
+            </div>
+        </aside>
 
-        <label for="password2" class="mt-2 block font-medium">
-            Password
-        </label>
-        <input id="password2" name="password" type="password" placeholder="Password"
-            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+        <!-- LEFT: form -->
+        <section class="flex items-center justify-center px-6 py-12">
+            <div class="w-full max-w-[22rem]">
+                <a href="index.html" class="mb-6 flex justify-center" aria-label="MealMate home">
+                </a>
 
-        <div class="flex items-center justify-between gap-4">
+                <h1 class="text-center text-4xl font-bold uppercase" style="font-family:'Poppins',sans-serif">Login</h1>
+                <p class="mt-2 text-center text-sm text-stone-600">Enter your details to continue.</p>
 
-            <label class="flex items-center gap-2 text-sm mt-2">
-                <input type="checkbox" id="rememberMe" class="w-4 h-4 accent-orange-800">
-                Remember me
-            </label>
+                <div class="mt-8 space-y-4">
+                    <div class="relative">
+                        <label for="email2" class="sr-only">Email</label>
+                        <i
+                            class="fa-regular fa-envelope pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#2b1b12]"></i>
+                        <input id="email2" name="email" type="email" placeholder="Email" autocomplete="email"
+                            class="w-full rounded-2xl border border-transparent bg-[#fbeee0] py-4 pl-12 pr-4 text-sm text-[#2b1b12] outline-none placeholder:text-stone-600 focus:border-[#a83227] focus:bg-white">
+                    </div>
+                    <div class="relative">
+                        <label for="password2" class="sr-only">Password</label>
+                        <i
+                            class="fa-solid fa-lock pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#2b1b12]"></i>
+                        <input id="password2" name="password" type="password" placeholder="Password"
+                            autocomplete="current-password"
+                            class="w-full rounded-2xl border border-transparent bg-[#fbeee0] py-4 pl-12 pr-4 text-sm text-[#2b1b12] outline-none placeholder:text-stone-600 focus:border-[#a83227] focus:bg-white">
+                    </div>
 
-            <a href="forgot-password.html" class="font-semibold text-sm  hover:underline">
-                Forgot Password?
-            </a>
+                    <div class="flex items-center justify-between gap-4 pt-1 text-sm">
+                        <label class="flex items-center gap-2"><input type="checkbox" id="rememberMe"
+                                class="h-4 w-4 accent-[#a83227]"> Remember me</label>
+                        <a href="forgot-password.html" class="font-semibold text-[#a83227] hover:underline">Forgot
+                            password?</a>
+                    </div>
+                    <p id="loginMsg" class="hidden text-center text-sm text-red-700" role="alert"></p>
+                </div>
 
-        </div>
-        <p id="loginMsg" class="text-sm text-red-700 mt-2 hidden"></p>
-        <button id="loginBtn" type="button"
-            class="w-full bg-orange-800 mb-2 text-white font-semibold py-2 mt-4 rounded-full hover:bg-orange-900 cursor-pointer">
-            Log in
-        </button>
+                <div class="mt-7 flex justify-center">
+                    <button id="loginBtn" type="button"
+                        class="cursor-pointer rounded-2xl bg-gradient-to-b from-[#c4463a] to-[#a83227] px-12 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#a83227]/35 transition hover:from-[#a83227] hover:to-[#8a281f]">Login
+                    </button>
+                </div>
 
-        <p class="text-center text-sm">
-            New to MealMate?
-            <a href="registration.html" class="font-semibold text-sm hover:underline">Create an account</a>
-        </p>
+                <div class="mt-7 flex items-center gap-3 text-sm text-stone-600" aria-hidden="true">
+                    <span class="h-px flex-1 bg-stone-200"></span>
+                    <span><strong class="text-[#2b1b12]">or</strong></span>
+                    <span class="h-px flex-1 bg-stone-200"></span>
+                </div>
 
+                <div class="mt-5 flex justify-center gap-4">
+                    <button type="button" data-social="Google" aria-label="Continue with Google"
+                        class="grid h-12 w-20 cursor-pointer place-items-center rounded-xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-md">
+                        <i class="fa-brands fa-google text-xl text-[#ea4335]"></i>
+                    </button>
+                    
+                    <button type="button" data-social="Facebook" aria-label="Continue with Facebook"
+                        class="grid h-12 w-20 cursor-pointer place-items-center rounded-xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-md">
+                        <i class="fa-brands fa-facebook text-2xl text-[#1877f2]"></i>
+                    </button>
+                </div>
 
+                <p class="mt-8 text-center text-sm text-stone-600">New to MealMate?
+                    <a href="registration.html" class="font-semibold text-[#a83227] hover:underline">Create an
+                        account</a>
+                </p>
+            </div>
         </section>
 
 
+    </main>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
@@ -92,6 +134,13 @@
             btn.addEventListener("click", login);
             document.getElementById("password2").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
         });
+    </script>
+    <script>
+        document.querySelectorAll("[data-social]").forEach(b => b.addEventListener("click", () => {
+            const m = document.getElementById("loginMsg");
+            m.textContent = b.dataset.social + " sign-in isn't available yet. Please use your email and password.";
+            m.classList.remove("hidden");
+        }));
     </script>
 </body>
 

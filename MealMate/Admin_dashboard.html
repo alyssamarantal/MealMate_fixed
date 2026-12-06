@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&family=Alegreya:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <title>Admin Dashboard | MealMate</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="js/script.js" defer></script>
+</head>
+
+<body class="bg-orange-50">
+    <header class="sticky top-0 z-30 bg-orange-100 shadow-sm">
+        <nav class="max-w-6xl mx-auto px-4 py-4 flex wrap flex items-center justify-between gap-4"
+            aria-label="Main navigation">
+            <a href="Admin_recipes.html" class="flex items-center">
+                <img src="images/logo.png" alt="MealMate" class="h-9 w-auto">
+            </a>
+            <button id="menuBtn" type="button" class="md:hidden text-2xl text-amber-950 p-2"
+                aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div id="navMenu" class="hidden w-full flex-col items-center gap-3 md:flex md:w-auto md:flex-row">
+                <a class="nav-link" href="Admin_recipes.html">Recipes</a>
+                <a class="nav-link" href="Admin_ingredients.html">Ingredients</a>
+                <a class="nav-link active" href="Admin_dashboard.html">Dashboard</a>
+                <a class="nav-link" href="messages.html">Messages</a>
+            </div>
+            <div class="relative max-md:order-2 max-md:ml-auto" id="accountWrap">
+                <button id="accountBtn" type="button" aria-label="Account menu" aria-haspopup="true"
+                    aria-expanded="false" aria-controls="accountMenu" class="cursor-pointer">
+                    <span
+                        class="grid place-items-center w-11 h-11 rounded-full bg-gradient-to-b from-stone-600 to-stone-900 text-white text-lg hover:opacity-90 transition">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                </button>
+                <div id="accountMenu"
+                    class="hidden absolute right-0 top-full mt-3 w-64 bg-white shadow-lg py-4 px-6 text-right z-40">
+                    <a href="login.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Log In</a>
+                    <a href="registration.html"
+                        class="block py-2 text-xl font-semibold text-[#23381E] hover:text-orange-800">Sign Up</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="app" class="max-w-6xl mx-auto px-4 md:px-6 py-8" v-cloak>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-orange-700 font-medium mb-2">ADMIN</p>
+                <h1 class="text-3xl font-bold text-amber-950">Dashboard</h1>
+            </div>
+        </div>
+
+        <section v-if="denied"
+            class="mx-auto mt-10 max-w-xl rounded-2xl border border-orange-100 bg-white p-8 text-center shadow-sm">
+            <i class="fa-solid fa-lock mb-4 text-4xl text-amber-800"></i>
+            <h2 class="mb-2 text-2xl font-bold text-amber-950">Admins only</h2>
+            <p class="mb-6 text-gray-600">Log in with an admin account to see this page.</p>
+            <a href="login.html" class="btn btn-primary">Log in</a>
+        </section>
+        <p v-else-if="error" class="mt-8 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700"
+            role="alert">{{ error }}</p>
+        <p v-else-if="!d" class="py-20 text-center text-gray-500"><i class="fa-solid fa-spinner fa-spin text-3xl"></i>
+        </p>
+
+        <template v-else>
+            <p v-for="w in d.warnings" :key="w"
+                class="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+                role="status">{{ w }}</p>
+
+            <!-- headline numbers -->
+            <section class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <stat-card href="Admin_recipes.html" icon="fa-utensils" label="Recipes" :value="d.counts.recipes"
+                    :note="'Average cost ' + peso(d.counts.avgCost)"></stat-card>
+                <stat-card href="Admin_ingredients.html" icon="fa-carrot" label="Ingredients"
+                    :value="d.counts.ingredients"></stat-card>
+                <stat-card icon="fa-users" label="Registered users" :value="d.counts.users"></stat-card>
+                <stat-card href="messages.html" icon="fa-envelope" label="Unread messages" :value="d.counts.unread"
+                    :highlight="d.counts.unread > 0"></stat-card>
+            </section>
+
+            <section class="mt-8 grid gap-6 md:grid-cols-2">
+                <chart-card title="Recipes by category" type="bar" :labels="d.recipesByCategory.map(r => r.label)"
+                    :values="d.recipesByCategory.map(r => +r.total)"></chart-card>
+                <chart-card title="Ingredients by category" type="doughnut"
+                    :labels="d.ingredientsByCategory.map(r => r.label)"
+                    :values="d.ingredientsByCategory.map(r => +r.total)"></chart-card>
+
+                <div class="rounded-2xl border border-orange-100 bg-white p-6">
+                    <h2 class="mb-3 font-bold text-amber-950">Most used ingredients</h2>
+                    <p v-if="!d.topIngredients.length" class="text-gray-500">No recipes use ingredients yet.</p>
+                    <ol v-else class="divide-y divide-orange-100">
+                        <li v-for="(t, i) in d.topIngredients" :key="t.name"
+                            class="flex items-center justify-between gap-3 py-2">
+                            <span><span class="mr-3 inline-block w-5 text-gray-400">{{ i + 1 }}</span>{{ t.name
+                                }}</span>
+                            <span class="text-sm text-gray-500">{{ t.total }} recipe{{ +t.total === 1 ? '' : 's'
+                                }}</span>
+                        </li>
+                    </ol>
+                    <a href="Admin_ingredients.html" class="btn-link mt-4">Manage ingredients <i
+                            class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="rounded-2xl border border-orange-100 bg-white p-6">
+                    <h2 class="mb-3 font-bold text-amber-950">Latest messages</h2>
+                    <p v-if="!d.latestMessages.length" class="text-gray-500">No messages yet.</p>
+                    <ul v-else class="divide-y divide-orange-100">
+                        <li v-for="m in d.latestMessages" :key="m.id" class="py-3">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="flex items-center gap-2 font-medium text-amber-950">
+                                    <span v-if="!m.is_read" class="h-2 w-2 rounded-full bg-[#a83227]"
+                                        title="Unread"></span>{{ m.name }}
+                                </span>
+                                <span class="text-xs uppercase tracking-wide text-gray-400">{{ m.topic }}</span>
+                            </div>
+                            <p class="mt-1 line-clamp-1 text-sm text-gray-600">{{ m.message }}</p>
+                        </li>
+                    </ul>
+                    <a href="messages.html" class="btn-link mt-4">Open messages <i
+                            class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </section>
+        </template>
+    </main>
+
+    <script>
+        const { createApp, ref, onMounted, onBeforeUnmount, watch } = Vue;
+
+        const StatCard = {
+            props: ['icon', 'label', 'value', 'note', 'href', 'highlight'],
+            template: `
+        <component :is="href ? 'a' : 'div'" :href="href"
+            :class="['block rounded-2xl border bg-white p-5 transition', highlight ? 'border-[#a83227]' : 'border-orange-100', href ? 'hover:shadow-md' : '']">
+            <i :class="['fa-solid', icon, 'text-xl', highlight ? 'text-[#a83227]' : 'text-amber-800']"></i>
+            <p class="mt-2 text-3xl font-bold text-amber-950">{{ value }}</p>
+            <p class="text-sm text-gray-500">{{ label }}</p>
+            <p v-if="note" class="mt-1 text-xs text-gray-400">{{ note }}</p>
+        </component>`
+        };
+
+        const PALETTE = ['#A83227', '#D97706', '#65803B', '#7C5E3C', '#E8A87C', '#4F6D7A', '#B08968', '#8E7DBE'];
+
+        const ChartCard = {
+            props: { title: String, type: String, labels: Array, values: Array },
+            setup(props) {
+                const canvas = ref(null);
+                let chart = null;
+                const hasData = () => props.values.length > 0 && props.values.some(v => v > 0);
+                function draw() {
+                    if (chart) { chart.destroy(); chart = null; }
+                    if (!canvas.value || !hasData()) return;
+                    const round = props.type === 'doughnut';
+                    chart = new Chart(canvas.value, {
+                        type: props.type,
+                        data: {
+                            labels: props.labels, datasets: [{
+                                data: props.values,
+                                backgroundColor: round ? PALETTE : PALETTE[0], borderRadius: round ? 0 : 6
+                            }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { display: round, position: 'bottom' } },
+                            scales: round ? {} : { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                        }
+                    });
+                }
+                onMounted(draw);
+                watch(() => [props.labels, props.values], draw);
+                onBeforeUnmount(() => chart && chart.destroy());
+                return { canvas, hasData };
+            },
+            template: `
+        <div class="rounded-2xl border border-orange-100 bg-white p-6">
+            <h2 class="mb-3 font-bold text-amber-950">{{ title }}</h2>
+            <div class="relative h-64">
+                <canvas v-show="hasData()" ref="canvas" role="img" :aria-label="title"></canvas>
+                <p v-if="!hasData()" class="absolute inset-0 grid place-items-center text-gray-500">No data to show yet.</p>
+            </div>
+        </div>`
+        };
+
+        createApp({
+            components: { StatCard, ChartCard },
+            setup() {
+                const d = ref(null);
+                const error = ref('');
+                const denied = ref(false);
+                const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                onMounted(async () => {
+                    try {
+                        const res = await fetch('php/Admin_dashboard.php', { cache: 'no-store' });
+                        if (res.status === 401 || res.status === 403) { denied.value = true; return; }
+                        const data = await res.json();
+                        if (!data.success) throw new Error(data.error || 'Could not load the dashboard.');
+                        d.value = data;
+                    } catch (e) {
+                        error.value = e.message || 'Could not reach the server. Is XAMPP running?';
+                    }
+                });
+                return { d, error, denied, peso };
+            }
+        }).mount('#app');
+    </script>
+    <script>
+        // Account icon: click to open/close the menu; click elsewhere or press Esc to close
+        const accountBtn = document.getElementById('accountBtn');
+        const accountMenu = document.getElementById('accountMenu');
+        function setAccountMenu(open) {
+            accountMenu.classList.toggle('hidden', !open);
+            accountBtn.setAttribute('aria-expanded', open);
+        }
+        accountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setAccountMenu(accountMenu.classList.contains('hidden'));
+        });
+        document.addEventListener('click', () => setAccountMenu(false));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setAccountMenu(false); });
+    </script>
+</body>
+
+</html>

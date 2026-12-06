@@ -21,8 +21,8 @@
         <nav class="max-w-6xl mx-auto px-4 py-4 flex wrap flex items-center justify-between gap-4"
             aria-label="Main navigation">
 
-            <a href="Admin_recipes.html" class="logo flex items-center gap-2 text-2xl text-amber-950 font-bold tracking-tight">
-                <img src="images/logo.png" alt="MealMate Logo" class="-mt-4 mr-80 w-30 h-10 object-contain">
+            <a href="Admin_recipes.html" class="flex items-center">
+                <img src="images/logo.png" alt="MealMate" class="h-9 w-auto">
             </a>
 
             <button id="menuBtn" type="button" class="md:hidden text-2xl text-amber-950 p-2"
@@ -32,6 +32,8 @@
 
             <div id="navMenu" class="hidden w-full flex-col items-center gap-3 md:flex md:w-auto md:flex-row">
                 <a class="nav-link" href="Admin_recipes.html">Recipes</a>
+                <a class="nav-link" href="Admin_ingredients.html">Ingredients</a>
+                <a class="nav-link" href="Admin_dashboard.html">Dashboard</a>
                 <a class="nav-link active" href="messages.html">Messages</a>
             </div>
 
@@ -72,7 +74,7 @@
 
     <main id="adminContent">
 
-        <section class="bg-orange-50 px-4 py-10 md:px-14 lg:px-24">
+        <section class="bg-orange-50 px-6 md:px-10 py-10">
             <div class="max-w-7xl mx-auto">
                 <p class="text-orange-700 font-medium mb-2">ADMIN</p>
                 <h1 class="text-4xl md:text-5xl font-bold text-amber-950 tracking-tight mb-3">Messages</h1>
@@ -84,7 +86,7 @@
             </div>
         </section>
 
-        <section class="bg-orange-50 px-4 py-10 md:px-14 lg:px-24">
+        <section class="bg-orange-50 px-6 md:px-10 pb-16">
             <div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden">
 
                 <!-- toolbar -->
@@ -155,14 +157,6 @@
 
     <!-- small "Saved" message -->
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 rounded-xl bg-amber-950 text-white px-4 py-3 shadow-lg text-sm"></div>
-
-
-    <footer class="bg-orange-100 text-gray-900 border-t border-gray-200">
-        <div class="max-w-7xl mx-auto px-6 md:px-10 py-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm text-amber-800">
-            <p>&copy; 2026 MealMate. All rights reserved.</p>
-            <p>Made with care for budget-friendly meals.</p>
-        </div>
-    </footer>
 
     <script>
         // Account icon: click to open/close the menu; click elsewhere or press Esc to close

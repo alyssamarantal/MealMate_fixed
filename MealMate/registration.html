@@ -4,100 +4,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | MealMate</title>
+    <title>Sign up | MealMate</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
 </head>
 
-<body class="grid md:grid-cols-2 gap-4 items-center bg-orange-50 px-20 py-20 ">
-    <div>
-        <img src="images/ingredient.png" class="w-full h-full object-cover rounded-2xl">
-    </div>
+<body class="bg-white text-[#2b1b12]" style="font-family:'Poppins',sans-serif">
+    <main class="grid min-h-screen md:grid-cols-2">
 
-    <div class="bg-white border border-orange-100 p-18">
-        <h2 class="text-xl font-bold">Create your Account</h2>
-        <p class="text-sm text-slate-800">Sign up to Get Started.</p>
+        <!-- LEFT: form -->
+        <section class="flex items-center justify-center px-6 py-12">
+            <div class="w-full max-w-[22rem]">
+                <h1 class="text-center text-4xl font-bold uppercase" style="font-family:'Poppins',sans-serif">Create Account</h1>
+                <p class="mt-2 text-center text-sm text-stone-600">Sign up to get started.</p>
 
-        <label for="f_name" class="mt-7 block font-medium">
-            Full name
-        </label>
-        <input id="f_name" name="name" type="text" placeholder="Full name"
-            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+                <form id="regForm" class="mt-8 space-y-4" novalidate>
+                    <div class="relative">
+                        <label for="f_name" class="sr-only">Full name</label>
+                        <i class="fa-solid fa-user pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#2b1b12]"></i>
+                        <input id="f_name" name="name" type="text" placeholder="Full name" autocomplete="name" maxlength="50"
+                            class="w-full rounded-2xl border border-transparent bg-[#fbeee0] py-4 pl-12 pr-4 text-sm text-[#2b1b12] outline-none placeholder:text-stone-600 focus:border-[#a83227] focus:bg-white">
+                    </div>
+                    <div class="relative">
+                        <label for="email" class="sr-only">Email</label>
+                        <i class="fa-solid fa-envelope pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#2b1b12]"></i>
+                        <input id="email" name="email" type="email" placeholder="Email" autocomplete="email"
+                            class="w-full rounded-2xl border border-transparent bg-[#fbeee0] py-4 pl-12 pr-4 text-sm text-[#2b1b12] outline-none placeholder:text-stone-600 focus:border-[#a83227] focus:bg-white">
+                    </div>
+                    <div class="relative">
+                        <label for="password" class="sr-only">Password</label>
+                        <i class="fa-solid fa-lock pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#2b1b12]"></i>
+                        <input id="password" name="password" type="password" placeholder="Password (at least 8 characters)" autocomplete="new-password"
+                            class="w-full rounded-2xl border border-transparent bg-[#fbeee0] py-4 pl-12 pr-4 text-sm text-[#2b1b12] outline-none placeholder:text-stone-600 focus:border-[#a83227] focus:bg-white">
+                    </div>
+                    <div class="relative">
+                        <label for="confirm" class="sr-only">Confirm password</label>
+                        <i class="fa-solid fa-lock pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#2b1b12]"></i>
+                        <input id="confirm" name="confirm" type="password" placeholder="Confirm password" autocomplete="new-password"
+                            class="w-full rounded-2xl border border-transparent bg-[#fbeee0] py-4 pl-12 pr-4 text-sm text-[#2b1b12] outline-none placeholder:text-stone-600 focus:border-[#a83227] focus:bg-white">
+                    </div>
 
-        <label for="email" class="mt-2 block font-medium">
-            Email
-        </label>
-        <input id="email" name="email" type="email" placeholder="Email"
-            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+                    <label class="flex items-center gap-2 pt-1 text-sm">
+                        <input type="checkbox" id="agree" class="h-4 w-4 accent-[#a83227]">
+                        I agree to the Terms and Privacy Policy.
+                    </label>
 
-        <label for="password" class="mt-2 block font-medium">
-            Password
-        </label>
-        <input id="password" name="password" type="password" placeholder="Password"
-            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+                    <p id="regMsg" class="hidden text-center text-sm text-red-700" role="alert"></p>
 
-        <label for="confirm" class="mt-2 block font-medium">
-            Confirm password
-        </label>
-        <input id="confirm" name="confirm" type="password" placeholder="Confirm password"
-            class="w-full rounded-2xl border border-orange-800 p-3 outline-none focus:border-orange-700">
+                    <div class="mt-7 flex justify-center">
+                        <button id="registerBtn" type="submit"
+                            class="cursor-pointer rounded-2xl bg-gradient-to-b from-[#c4463a] to-[#a83227] px-12 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#a83227]/35 transition hover:from-[#a83227] hover:to-[#8a281f] disabled:cursor-not-allowed disabled:opacity-60">
+                            Sign up
+                        </button>
+                    </div>
+                </form>
 
-        <div class="flex items-center justify-between gap-4">
+                <div class="mt-7 flex items-center gap-3 text-sm text-stone-600" aria-hidden="true">
+                    <span class="h-px flex-1 bg-stone-200"></span>
+                    <span><strong class="text-[#2b1b12]">or</strong></span>
+                    <span class="h-px flex-1 bg-stone-200"></span>
+                </div>
 
-            <label class="flex items-center gap-2 text-sm mt-2">
-                <input type="checkbox" id="agree" class="w-4 h-4 accent-orange-800">
-                I agree to the Terms and Privacy Policy.
-            </label>
+                <div class="mt-5 flex justify-center gap-4">
+                    <button type="button" data-social="Google" aria-label="Continue with Google"
+                        class="grid h-12 w-20 cursor-pointer place-items-center rounded-xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-md">
+                        <i class="fa-brands fa-google text-xl text-[#ea4335]"></i>
+                    </button>
+                    <button type="button" data-social="Facebook" aria-label="Continue with Facebook"
+                        class="grid h-12 w-20 cursor-pointer place-items-center rounded-xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-md">
+                        <i class="fa-brands fa-facebook text-2xl text-[#1877f2]"></i>
+                    </button>
+                </div>
 
-        </div>
-        <p id="regMsg" class="text-sm text-red-700 mt-2 hidden"></p>
-        <button id="registerBtn" type="button"
-            class="w-full bg-orange-800 text-white font-semibold py-2 mt-4 rounded-full hover:bg-orange-900 cursor-pointer">
-            Create Account
-        </button>
-
-        <p class="text-center text-sm mt-2">
-            Already have an Account?
-            <a href="login.html" class="font-semibold text-sm hover:underline">Log in</a>
-        </p>
+                <p class="mt-8 text-center text-sm text-stone-600">Already have an account?
+                    <a href="login.html" class="font-semibold text-[#a83227] hover:underline">Login</a>
+                </p>
+            </div>
         </section>
 
+        <!-- RIGHT: brand panel -->
+        <aside class="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-[#c4463a] via-[#a83227] to-[#7d1f17] md:flex">
+            <div class="relative h-[26rem] w-[19rem] lg:h-[30rem] lg:w-[22rem]">
+                <div class="absolute inset-0 rounded-[2rem] border border-white/35 bg-white/15 shadow-2xl backdrop-blur-sm"></div>
+                <img src="images/auth-dish.png" alt="A plate of pakbet"
+                    class="absolute -bottom-10 -right-24 w-[19rem] drop-shadow-[0_20px_30px_rgba(0,0,0,.35)] lg:-right-28 lg:w-[23rem]">
+                <p class="absolute left-7 top-8 max-w-[11rem] text-2xl font-semibold leading-snug text-white">Good food,<br>small budget.</p>
+            </div>
+        </aside>
+
+    </main>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("regForm");
             const btn = document.getElementById("registerBtn");
             const msg = document.getElementById("regMsg");
             const show = (t) => { msg.textContent = t; msg.classList.remove("hidden"); };
 
-            btn.addEventListener("click", async () => {
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
                 msg.classList.add("hidden");
+
                 if (!document.getElementById("agree").checked) {
                     show("Please agree to the Terms and Privacy Policy.");
                     return;
                 }
+
                 const data = new FormData();
                 data.append("name", document.getElementById("f_name").value);
                 data.append("email", document.getElementById("email").value);
                 data.append("password", document.getElementById("password").value);
                 data.append("confirm", document.getElementById("confirm").value);
 
+                btn.disabled = true;
+                btn.textContent = "Creating account...";
                 try {
                     const res = await fetch("php/Register.php", { method: "POST", body: data });
                     const result = await res.json();
                     if (result.success) {
                         window.location.href = "login.html";
-                    } else {
-                        show(result.error || "Registration failed.");
+                        return;
                     }
+                    show(result.error || "Registration failed.");
                 } catch (err) {
                     show("Could not reach the server. Open this page through http://localhost/ (not port 5500) and make sure Apache and MySQL are running.");
                 }
+                btn.disabled = false;
+                btn.textContent = "Create Account";
             });
+
+            // Google / Facebook sign-up isn't set up yet, so say so instead of doing nothing
+            document.querySelectorAll("[data-social]").forEach(b => b.addEventListener("click", () => {
+                show(b.dataset.social + " sign-up isn't available yet. Please use your email and password.");
+            }));
         });
     </script>
 </body>
